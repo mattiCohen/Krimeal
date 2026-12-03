@@ -1,4 +1,4 @@
-# KRIMEAL · Moty. Mati. Meal.
+# KRIMEAL · Moti. Mati. Meal.
 
 מסעדת הבוטיק של משפחת קרימלובסקי: אתר המתכונים שלנו, בסגנון של מסעדה.
 
