@@ -1,0 +1,11 @@
+import { Wordmark } from './Logo';
+
+export default function Footer() {
+  return (
+    <footer className="site-footer">
+      <Wordmark className="wordmark-xs" />
+      <span className="latin slogan-sm">Moti. Mati. Meal.</span>
+      <span className="muted">הכתובת: תלמוד בבלי 38</span>
+    </footer>
+  );
+}
