@@ -34,6 +34,8 @@ export default function AdminPage() {
   const [editingId, setEditingId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  const [search, setSearch] = useState('');
+  const [filterCat, setFilterCat] = useState('');
 
   useEffect(() => {
     const saved = sessionStorage.getItem('krimeal-admin-token');
@@ -196,7 +198,25 @@ export default function AdminPage() {
 
   return (
     <div className="admin">
-      <h1 style={{ fontSize: 32 }}>ניהול המסעדה</h1>
+      <div className="admin-head">
+        <h1 style={{ fontSize: 32 }}>ניהול המסעדה</h1>
+        <div className="row">
+          <a href="/" className="btn">
+            לאתר
+          </a>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              sessionStorage.removeItem('krimeal-admin-token');
+              setToken('');
+              setTokenInput('');
+            }}
+          >
+            יציאה
+          </button>
+        </div>
+      </div>
 
       <div className="tabs" role="tablist" aria-label="אזורי ניהול">
         {TABS.map((t) => (
@@ -319,8 +339,27 @@ export default function AdminPage() {
             <h2 id="list-title" style={{ fontSize: 24 }}>
               המנות בתפריט ({recipes.length})
             </h2>
+            <div className="form-grid">
+              <label className="field">
+                חיפוש לפי שם
+                <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+              </label>
+              <label className="field">
+                קטגוריה
+                <select value={filterCat} onChange={(e) => setFilterCat(e.target.value)}>
+                  <option value="">הכול</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
             <ul className="admin-list">
-              {recipes.map((r) => (
+              {recipes
+                .filter((r) => (!filterCat || r.category === filterCat) && r.title.includes(search.trim()))
+                .map((r) => (
                 <li key={r.id}>
                   <div className="row">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -335,6 +374,9 @@ export default function AdminPage() {
                     </span>
                   </div>
                   <div className="row">
+                    <a href={`/menu/${r.id}`} className="btn" target="_blank" rel="noreferrer">
+                      צפייה
+                    </a>
                     <button type="button" className="btn" onClick={() => startEdit(r.id)}>
                       עריכה
                     </button>

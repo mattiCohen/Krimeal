@@ -54,7 +54,7 @@ p { margin: 0; }
 .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; padding-bottom: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; direction: ltr; }
 .main-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; font-size: 17px; font-weight: 500; }
-.main-nav > a, .dropdown-toggle { padding: 10px 0; min-height: 44px; display: inline-flex; align-items: center; }
+.main-nav > a { padding: 10px 0; min-height: 44px; display: inline-flex; align-items: center; }
 
 /* פתיח */
 .hero { padding: 96px 24px 104px; text-align: center; }
@@ -145,6 +145,7 @@ p { margin: 0; }
 .alert { padding: 12px 16px; border-radius: 10px; background: #fbeaea; color: #7a2e2e; }
 .ok { padding: 12px 16px; border-radius: 10px; background: #e6f0e8; color: #2f5a3a; }
 
+.admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--line); }
 .tab { font: inherit; font-size: 17px; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 16px; min-height: 44px; color: var(--slate); cursor: pointer; }
 .tab.is-active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 500; }
@@ -152,20 +153,17 @@ p { margin: 0; }
 .gallery-admin li { display: flex; flex-direction: column; gap: 8px; }
 .gallery-admin img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--soft); }
 
-/* תפריט נפתח: מקומות ישיבה */
-.dropdown { position: relative; }
-.dropdown-toggle { gap: 6px; background: none; border: 0; font: inherit; color: var(--ink); cursor: pointer; }
-.dropdown-toggle:hover, .dropdown-toggle.is-active { color: var(--ink-deep); }
-.dropdown-caret { transition: transform 0.15s ease; }
-.dropdown-toggle[aria-expanded="true"] .dropdown-caret { transform: rotate(180deg); }
-.dropdown-menu { position: absolute; top: 100%; inset-inline-start: 0; z-index: 20; min-width: 190px; margin: 6px 0 0; padding: 8px; list-style: none; background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 32px rgba(47, 64, 82, 0.14); }
-.dropdown-menu a { display: block; padding: 10px 14px; border-radius: 10px; font-size: 16px; }
-.dropdown-menu a:hover, .dropdown-menu a[aria-current="page"] { background: var(--cream); }
+/* מקומות ישיבה */
 
 /* כרטיסי החדרים בדף הבית */
 a.area { color: inherit; }
 a.area:hover .photo { box-shadow: 0 10px 24px rgba(62, 82, 102, 0.16); }
 a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; letter-spacing: 0; direction: rtl; }
+.area-counts { font-size: 14px; }
+.area-back { color: var(--line); font-size: 15px; align-self: flex-start; }
+.area-back:hover { color: var(--white); }
+.footer-admin { font-size: 14px; color: var(--steel); text-decoration: underline; text-underline-offset: 3px; margin-top: 6px; }
+.menu-empty { color: var(--slate); font-size: 16px; padding: 4px 12px 8px; }
 .area-more { font-size: 15px; color: var(--mist); font-weight: 500; }
 
 /* עמוד חדר */

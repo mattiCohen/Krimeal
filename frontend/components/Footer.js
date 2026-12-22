@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Wordmark } from './Logo';
 
 export default function Footer() {
@@ -6,6 +7,9 @@ export default function Footer() {
       <Wordmark className="wordmark-xs" />
       <span className="latin slogan-sm">Moti. Mati. Meal.</span>
       <span className="muted">הכתובת: תלמוד בבלי 38</span>
+      <Link href="/admin" className="footer-admin">
+        ניהול המסעדה
+      </Link>
     </footer>
   );
 }

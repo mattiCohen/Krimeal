@@ -32,6 +32,9 @@ export default async function AreaPage({ params }) {
           <div className="area-hero-img area-hero-empty" />
         )}
         <div className="area-hero-text">
+          <Link href="/areas" className="area-back">
+            → כל מקומות הישיבה
+          </Link>
           <p className="eyebrow latin">{area.name_en.toUpperCase()}</p>
           <h1>{area.name_he}</h1>
           {area.description ? <p className="area-hero-sub">{area.description}</p> : null}

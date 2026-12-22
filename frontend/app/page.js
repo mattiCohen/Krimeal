@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Emblem, Wordmark } from '@/components/Logo';
+import AreaCard from '@/components/AreaCard';
 import RecipeCard from '@/components/RecipeCard';
 import SectionTitle from '@/components/SectionTitle';
 import { getAreas, getRecipes, imageSrc } from '@/lib/api';
@@ -41,17 +42,7 @@ export default async function HomePage() {
           <SectionTitle eyebrow="SEATING" title="מקומות הישיבה" id="seating-title" />
           <div className="grid">
             {areas.map((area) => (
-              <Link key={area.slug} href={`/areas/${area.slug}`} className="area">
-                {area.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={imageSrc(area.image_url)} alt="" className="photo" />
-                ) : (
-                  <div className="photo">[תמונה של {area.name_he}]</div>
-                )}
-                <h3>{area.name_he}</h3>
-                <p>{area.description}</p>
-                <span className="area-more">לכל הפרטים ←</span>
-              </Link>
+              <AreaCard key={area.slug} area={area} />
             ))}
           </div>
         </div>
