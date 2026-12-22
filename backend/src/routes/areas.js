@@ -18,7 +18,7 @@ router.get('/', async (_req, res, next) => {
 router.put('/:slug', requireAdmin, async (req, res, next) => {
   const description = typeof req.body.description === 'string' ? req.body.description.trim() : null;
   const imageUrl = typeof req.body.image_url === 'string' ? req.body.image_url.trim() : null;
-  if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
+  if (imageUrl && !/^(https?:\/\/\S+|\/uploads\/[\w.-]+)$/i.test(imageUrl)) {
     return res.status(400).json({ error: 'כתובת התמונה לא תקינה' });
   }
   try {

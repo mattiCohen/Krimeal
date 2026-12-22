@@ -16,7 +16,7 @@ function validateRecipe(body) {
 
   if (!title) return { error: 'חסר שם למנה' };
   if (!imageUrl) return { error: 'לכל מנה בתפריט חייבת להיות תמונה' };
-  if (!/^https?:\/\//i.test(imageUrl)) return { error: 'כתובת התמונה לא תקינה' };
+  if (!/^(https?:\/\/\S+|\/uploads\/[\w.-]+)$/i.test(imageUrl)) return { error: 'כתובת התמונה לא תקינה' };
 
   const ingredients = cleanStringArray(body.ingredients ?? []);
   const steps = cleanStringArray(body.steps ?? []);

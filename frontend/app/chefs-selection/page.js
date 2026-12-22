@@ -2,7 +2,7 @@ import RecipeCard from '@/components/RecipeCard';
 import SectionTitle from '@/components/SectionTitle';
 import { getRecipes } from '@/lib/api';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 export const metadata = { title: "Chef's Selection · KRIMEAL" };
 
 export default async function ChefsSelectionPage() {

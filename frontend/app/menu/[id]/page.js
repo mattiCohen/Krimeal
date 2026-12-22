@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getRecipe } from '@/lib/api';
+import { getRecipe, imageSrc } from '@/lib/api';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -23,7 +23,7 @@ export default async function RecipePage({ params }) {
 
       <div className="recipe-hero">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={recipe.image_url} alt={recipe.title} />
+        <img src={imageSrc(recipe.image_url)} alt={recipe.title} />
         <div className="recipe-hero-text">
           <p className="eyebrow">{recipe.category}</p>
           <h1>{recipe.title}</h1>

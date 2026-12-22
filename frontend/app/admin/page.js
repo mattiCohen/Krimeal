@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { API_URL } from '@/lib/api';
+import { API_URL, imageSrc } from '@/lib/api';
 
 const EMPTY = {
   title: '',
@@ -66,11 +66,19 @@ export default function AdminPage() {
   }, [token, load]);
 
   async function uploadImage(file) {
-    const { uploadUrl, publicUrl } = await api('/api/uploads/presign', {
+    const { mode, uploadUrl, publicUrl } = await api('/api/uploads/presign', {
       method: 'POST',
       body: JSON.stringify({ contentType: file.type }),
     });
-    const put = await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
+    // במצב local התמונה נשמרת בשרת שלנו, ולכן צריך גם את סיסמת הניהול
+    const put =
+      mode === 'local'
+        ? await fetch(`${API_URL}${uploadUrl}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': file.type, Authorization: `Bearer ${token}` },
+            body: file,
+          })
+        : await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
     if (!put.ok) throw new Error('העלאת התמונה נכשלה');
     return publicUrl;
   }
@@ -240,7 +248,7 @@ export default function AdminPage() {
           </label>
           {form.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={form.image_url} alt="" className="thumb" style={{ width: 96, height: 96 }} />
+            <img src={imageSrc(form.image_url)} alt="" className="thumb" style={{ width: 96, height: 96 }} />
           ) : null}
         </div>
         <label className="check">
@@ -275,7 +283,7 @@ export default function AdminPage() {
             <li key={r.id}>
               <div className="row">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={r.image_url} alt="" className="thumb" />
+                <img src={imageSrc(r.image_url)} alt="" className="thumb" />
                 <span>
                   {r.title} <span className="muted">· {r.category}</span>
                 </span>
@@ -303,7 +311,7 @@ export default function AdminPage() {
               <div className="row">
                 {a.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={a.image_url} alt="" className="thumb" />
+                  <img src={imageSrc(a.image_url)} alt="" className="thumb" />
                 ) : (
                   <div className="thumb" />
                 )}

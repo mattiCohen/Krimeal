@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { Emblem, Wordmark } from '@/components/Logo';
 import RecipeCard from '@/components/RecipeCard';
 import SectionTitle from '@/components/SectionTitle';
-import { getAreas, getRecipes } from '@/lib/api';
+import { getAreas, getRecipes, imageSrc } from '@/lib/api';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const [areas, recipes, chefPicks] = await Promise.all([
@@ -44,7 +44,7 @@ export default async function HomePage() {
               <article key={area.slug} id={area.slug} className="area">
                 {area.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={area.image_url} alt={area.name_he} className="photo" />
+                  <img src={imageSrc(area.image_url)} alt={area.name_he} className="photo" />
                 ) : (
                   <div className="photo">[תמונה של {area.name_he}]</div>
                 )}
@@ -85,7 +85,7 @@ export default async function HomePage() {
         <div className="container chef-inner" style={{ padding: 0 }}>
           {chef ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={chef.image_url} alt={chef.title} className="chef-photo" />
+            <img src={imageSrc(chef.image_url)} alt={chef.title} className="chef-photo" />
           ) : (
             <div className="chef-photo">[תמונת המנה האהובה]</div>
           )}

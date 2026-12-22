@@ -5,7 +5,7 @@ const cors = require('cors');
 const { pool } = require('./db');
 const recipesRouter = require('./routes/recipes');
 const areasRouter = require('./routes/areas');
-const uploadsRouter = require('./routes/uploads');
+const { router: uploadsRouter, UPLOAD_DIR, STORAGE } = require('./routes/uploads');
 
 const app = express();
 
@@ -29,12 +29,27 @@ app.use('/api/recipes', recipesRouter);
 app.use('/api/areas', areasRouter);
 app.use('/api/uploads', uploadsRouter);
 
+// תמונות שנשמרו במצב local
+if (STORAGE === 'local') {
+  app.use(
+    '/uploads',
+    express.static(UPLOAD_DIR, {
+      maxAge: '30d',
+      immutable: true,
+      setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
+    }),
+  );
+}
+
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'הקובץ גדול מדי' });
+  }
   console.error(err);
-  res.status(500).json({ error: 'שגיאת שרת' });
+  return res.status(500).json({ error: 'שגיאת שרת' });
 });
 
 const port = Number(process.env.PORT) || 8080;

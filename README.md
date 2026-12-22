@@ -44,6 +44,22 @@ aws/        הגדרות CORS ומדיניות קריאה ל-S3
 פעולות ניהול דורשות את הכותרת `Authorization: Bearer <ADMIN_TOKEN>`.
 לכל מנה בתפריט חייבת להיות תמונה. זה נאכף גם במסד הנתונים וגם בשרת.
 
+## הרצה ב-Docker (מומלץ במחשב הביתי)
+
+```bash
+copy .env.example .env      # ב-Mac/Linux: cp. ואז לבחור סיסמאות בקובץ .env
+docker compose up -d --build
+```
+
+- האתר: http://localhost:3002 (או קיצור הדרך `KRIMEAL.url` בשולחן העבודה)
+- עמוד הניהול: http://localhost:3002/admin, עם ה-`ADMIN_TOKEN` מקובץ `.env`
+- מסד הנתונים ב-pgAdmin: ‏localhost, פורט 5433, משתמש `krimeal`
+- התמונות נשמרות ב-volume בשם `uploads`, והמתכונים ב-volume בשם `db-data`. הם נשמרים גם אחרי כיבוי.
+- הקונטיינרים עולים לבד בכל פעם ש-Docker Desktop נפתח (`restart: unless-stopped`).
+
+אחרי שינוי בקוד: `docker compose up -d --build`.
+עצירה: `docker compose down` (המתכונים לא נמחקים. רק `down -v` מוחק אותם).
+
 ## הרצה מקומית
 
 ```bash

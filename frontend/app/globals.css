@@ -13,8 +13,8 @@
   --soft: #e8eef2;
   --sky: #9ec1da;
   --radius: 16px;
-  --font-he: var(--font-heebo), 'Heebo', system-ui, sans-serif;
-  --font-latin: var(--font-montserrat), 'Montserrat', system-ui, sans-serif;
+  --font-he: 'Heebo', system-ui, sans-serif;
+  --font-latin: 'Montserrat', system-ui, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

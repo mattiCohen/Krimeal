@@ -1,19 +1,24 @@
-import { Heebo, Montserrat } from 'next/font/google';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import './globals.css';
-
-const heebo = Heebo({ subsets: ['hebrew', 'latin'], weight: ['300', '400', '500', '700'], variable: '--font-heebo' });
-const montserrat = Montserrat({ subsets: ['latin'], weight: ['300', '500', '700'], variable: '--font-montserrat' });
 
 export const metadata = {
   title: 'KRIMEAL · Moti. Mati. Meal.',
   description: 'מסעדת הבוטיק של משפחת קרימלובסקי',
 };
 
+// הגופנים נטענים בדפדפן (ולא בזמן ה-build), כדי שהבנייה ב-Docker לא תצטרך גישה לגוגל
 export default function RootLayout({ children }) {
   return (
-    <html lang="he" dir="rtl" className={`${heebo.variable} ${montserrat.variable}`}>
+    <html lang="he" dir="rtl">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Montserrat:wght@300;500;700&display=swap"
+        />
+      </head>
       <body>
         <Header />
         <main>{children}</main>

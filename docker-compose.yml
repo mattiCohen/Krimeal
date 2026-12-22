@@ -1,0 +1,64 @@
+# KRIMEAL · Moti. Mati. Meal.
+# מסד נתונים + שרת + אתר, במחשב הביתי.
+# הפעלה ראשונה: docker compose up -d --build
+# האתר: http://localhost:3002
+
+name: krimeal
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: krimeal
+      POSTGRES_USER: krimeal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?חסר POSTGRES_PASSWORD בקובץ .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # רץ אוטומטית רק בפעם הראשונה, כשהמסד ריק
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    ports:
+      # כדי לראות את המסד ב-pgAdmin: localhost, פורט 5433
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krimeal -d krimeal"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 8081
+      DATABASE_URL: postgres://krimeal:${POSTGRES_PASSWORD}@db:5432/krimeal
+      DATABASE_SSL: "false"
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?חסר ADMIN_TOKEN בקובץ .env}
+      FRONTEND_ORIGIN: http://localhost:3002
+      STORAGE: local
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "8081:8081"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8081
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      API_URL_INTERNAL: http://backend:8081
+    ports:
+      - "3002:3000"
+
+volumes:
+  db-data:
+  uploads:

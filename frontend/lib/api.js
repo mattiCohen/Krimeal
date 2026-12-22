@@ -1,10 +1,20 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+// כתובת השרת כפי שהדפדפן רואה אותו (נקבעת בזמן ה-build)
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081';
 
-// קריאה מצד השרת של Next.js, עם רענון כל דקה
-export async function getJson(path, { fallback = null, revalidate = 60 } = {}) {
+// כתובת השרת מתוך השרת של Next.js. ב-Docker זה שם השירות ברשת הפנימית
+const SERVER_API_URL = process.env.API_URL_INTERNAL || API_URL;
+
+// תמונות שנשמרו מקומית נשמרות כ-/uploads/... ומוגשות מהשרת
+export function imageSrc(url) {
+  if (!url) return '';
+  return url.startsWith('/') ? `${API_URL}${url}` : url;
+}
+
+// קריאה מצד השרת של Next.js. תמיד טרי, כדי שמנה חדשה תופיע מיד
+export async function getJson(path, { fallback = null } = {}) {
   try {
-    const res = await fetch(`${API_URL}${path}`, { next: { revalidate } });
-    if (res.status === 404) return null;
+    const res = await fetch(`${SERVER_API_URL}${path}`, { cache: 'no-store' });
+    if (res.status === 404 || res.status === 400) return null;
     if (!res.ok) throw new Error(`API ${res.status}`);
     return await res.json();
   } catch (err) {
