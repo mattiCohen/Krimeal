@@ -1,4 +1,12 @@
-// בדיקת קלט של מתכון. מחזיר { value } או { error }
+// בדיקות קלט. validateRecipe מחזיר { value } או { error }
+
+const IMAGE_URL = /^(https?:\/\/\S+|\/uploads\/[\w.-]+)$/i;
+const AREA_SLUG = /^[a-z][a-z0-9-]{0,39}$/;
+
+function isImageUrl(url) {
+  return IMAGE_URL.test(url);
+}
+
 function cleanStringArray(value) {
   if (!Array.isArray(value)) return null;
   return value.map((s) => String(s).trim()).filter(Boolean);
@@ -16,7 +24,7 @@ function validateRecipe(body) {
 
   if (!title) return { error: 'חסר שם למנה' };
   if (!imageUrl) return { error: 'לכל מנה בתפריט חייבת להיות תמונה' };
-  if (!/^(https?:\/\/\S+|\/uploads\/[\w.-]+)$/i.test(imageUrl)) return { error: 'כתובת התמונה לא תקינה' };
+  if (!isImageUrl(imageUrl)) return { error: 'כתובת התמונה לא תקינה' };
 
   const ingredients = cleanStringArray(body.ingredients ?? []);
   const steps = cleanStringArray(body.steps ?? []);
@@ -28,19 +36,23 @@ function validateRecipe(body) {
     return { error: 'מספר מנות וזמן הכנה צריכים להיות מספרים שלמים' };
   }
 
+  const areaSlug = typeof body.area_slug === 'string' && body.area_slug.trim() ? body.area_slug.trim() : null;
+  if (areaSlug && !AREA_SLUG.test(areaSlug)) return { error: 'החדר שנבחר לא תקין' };
+
   return {
     value: {
       title,
       description: typeof body.description === 'string' ? body.description.trim() : '',
-      category: typeof body.category === 'string' && body.category.trim() ? body.category.trim() : 'מנות עיקריות',
+      category: typeof body.category === 'string' && body.category.trim() ? body.category.trim() : 'עיקריות',
       image_url: imageUrl,
       servings,
       prep_minutes: prepMinutes,
       ingredients,
       steps,
       is_chef_selection: Boolean(body.is_chef_selection),
+      area_slug: areaSlug,
     },
   };
 }
 
-module.exports = { validateRecipe };
+module.exports = { validateRecipe, isImageUrl };

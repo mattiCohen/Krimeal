@@ -12,18 +12,20 @@
 ## מבנה הפרויקט
 
 ```
-database/   schema.sql, seed.sql (אזורי הישיבה)
 backend/    API ב-Express
+  migrations/             מבנה המסד. השרת מריץ קבצים חדשים לבד בכל הפעלה
   src/index.js            נקודת הכניסה
   src/routes/recipes.js   מתכונים (קריאה פתוחה, כתיבה לניהול בלבד)
-  src/routes/areas.js     The Kitchen / The Lounge / The Terrace
+  src/routes/areas.js     מקומות הישיבה: המטבח, הסלון והמרפסת, עם גלריה
+  src/routes/categories.js קטגוריות התפריט וסדר ההצגה שלהן
   src/routes/uploads.js   כתובת חתומה להעלאת תמונה ל-S3
-  scripts/migrate.js      מריץ את קובצי ה-SQL
+  scripts/migrate.js      מריץ את קובצי ה-migrations בלי להפעיל את השרת
 frontend/   אתר Next.js
   app/page.js                 דף הבית
-  app/menu/page.js            The Menu, לפי קטגוריות
+  app/menu/page.js            התפריט, בסגנון תפריט מסעדה לפי קטגוריות
+  app/areas/[slug]/page.js    עמוד חדר: גלריה והמנות שמגישים בו
   app/menu/[id]/page.js       עמוד מתכון
-  app/chefs-selection/page.js Chef's Selection
+  app/chefs-selection/page.js ספיישל השף
   app/admin/page.js           ניהול: הוספה ועריכה של מנות ותמונות
 aws/        הגדרות CORS ומדיניות קריאה ל-S3
 ```

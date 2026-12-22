@@ -6,6 +6,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 COPY src ./src
+COPY migrations ./migrations
 
 # תיקיית התמונות (ב-docker-compose היא נשמרת ב-volume)
 RUN mkdir -p /app/uploads && chown -R node:node /app/uploads

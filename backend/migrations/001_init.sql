@@ -1,5 +1,4 @@
--- KRIMEAL · Moty. Mati. Meal.
--- PostgreSQL schema
+-- 001: הטבלאות הבסיסיות ואזורי הישיבה
 
 CREATE TABLE IF NOT EXISTS areas (
   id           SERIAL PRIMARY KEY,
@@ -42,3 +41,10 @@ DROP TRIGGER IF EXISTS recipes_updated_at ON recipes;
 CREATE TRIGGER recipes_updated_at
   BEFORE UPDATE ON recipes
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- אזורי הישיבה של המסעדה (את התמונות מעדכנים אחר כך דרך עמוד הניהול)
+INSERT INTO areas (slug, name_en, name_he, description, sort_order) VALUES
+  ('kitchen', 'The Kitchen', 'המטבח',  'המטבח, המקום שבו הקסם מתחיל.', 1),
+  ('lounge',  'The Lounge',  'הסלון',  'הסלון, אזור האירוח המרכזי.',   2),
+  ('terrace', 'The Terrace', 'המרפסת', 'המרפסת, פינת הישיבה הפתוחה.',  3)
+ON CONFLICT (slug) DO NOTHING;

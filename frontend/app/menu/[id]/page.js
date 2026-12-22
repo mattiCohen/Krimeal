@@ -31,7 +31,12 @@ export default async function RecipePage({ params }) {
           <div className="meta">
             {recipe.servings ? <span className="pill">{recipe.servings} מנות</span> : null}
             {recipe.prep_minutes ? <span className="pill">{recipe.prep_minutes} דקות</span> : null}
-            {recipe.is_chef_selection ? <span className="pill latin">Chef&apos;s Selection</span> : null}
+            {recipe.is_chef_selection ? <span className="pill">ספיישל השף</span> : null}
+            {recipe.area_slug ? (
+              <Link href={`/areas/${recipe.area_slug}`} className="pill pill-link">
+                מוגש ב{recipe.area_name_he}
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>

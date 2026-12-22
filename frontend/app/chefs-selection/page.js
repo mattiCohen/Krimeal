@@ -3,7 +3,7 @@ import SectionTitle from '@/components/SectionTitle';
 import { getRecipes } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: "Chef's Selection · KRIMEAL" };
+export const metadata = { title: 'ספיישל השף · KRIMEAL' };
 
 export default async function ChefsSelectionPage() {
   const recipes = await getRecipes('?chef=true');
@@ -11,7 +11,11 @@ export default async function ChefsSelectionPage() {
   return (
     <section className="section">
       <div className="container" style={{ padding: 0 }}>
-        <SectionTitle eyebrow="CHEF'S SELECTION" title="המנות האהובות עלינו במיוחד" />
+        <SectionTitle
+          eyebrow="CHEF'S SPECIALS"
+          title="ספיישל השף"
+          subtitle="המנות שהשפים של הבית הכי גאים בהן: אלה שהיינו מגישים לאורחים שמגיעים אלינו בפעם הראשונה."
+        />
         {recipes.length ? (
           <div className="grid">
             {recipes.map((r) => (
@@ -19,7 +23,7 @@ export default async function ChefsSelectionPage() {
             ))}
           </div>
         ) : (
-          <p className="empty">עוד לא נבחרו מנות. אפשר לסמן מנה כבחירת השף בעמוד הניהול.</p>
+          <p className="empty">עוד לא נבחרו מנות. בעמוד הניהול מסמנים מנה כ&quot;ספיישל השף&quot;.</p>
         )}
       </div>
     </section>

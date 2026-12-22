@@ -26,3 +26,5 @@ export async function getJson(path, { fallback = null } = {}) {
 export const getRecipes = (query = '') => getJson(`/api/recipes${query}`, { fallback: [] });
 export const getRecipe = (id) => getJson(`/api/recipes/${encodeURIComponent(id)}`);
 export const getAreas = () => getJson('/api/areas', { fallback: [] });
+export const getArea = (slug) => getJson(`/api/areas/${encodeURIComponent(slug)}`);
+export const getCategories = () => getJson('/api/categories', { fallback: [] });

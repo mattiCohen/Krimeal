@@ -1,22 +1,14 @@
-// מריץ את schema.sql ו-seed.sql על מסד הנתונים שב-DATABASE_URL
+// הרצה מקומית (בלי Docker): יוצר ומעדכן את מבנה המסד לפי הקבצים שבתיקייה migrations.
+// השרת עושה את זה גם לבד בכל הפעלה.
 require('dotenv').config();
 
-const fs = require('fs');
-const path = require('path');
 const { pool } = require('../src/db');
+const { runMigrations } = require('../src/migrate');
 
-async function run() {
-  const dir = path.join(__dirname, '..', '..', 'database');
-  for (const file of ['schema.sql', 'seed.sql']) {
-    const sql = fs.readFileSync(path.join(dir, file), 'utf8');
-    await pool.query(sql);
-    console.log(`✔ ${file}`);
-  }
-  await pool.end();
-}
-
-run().catch(async (err) => {
-  console.error(err);
-  await pool.end();
-  process.exit(1);
-});
+runMigrations()
+  .then(() => pool.end())
+  .catch(async (err) => {
+    console.error(err.message);
+    await pool.end();
+    process.exit(1);
+  });

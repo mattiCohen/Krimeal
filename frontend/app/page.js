@@ -41,16 +41,17 @@ export default async function HomePage() {
           <SectionTitle eyebrow="SEATING" title="מקומות הישיבה" id="seating-title" />
           <div className="grid">
             {areas.map((area) => (
-              <article key={area.slug} id={area.slug} className="area">
+              <Link key={area.slug} href={`/areas/${area.slug}`} className="area">
                 {area.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={imageSrc(area.image_url)} alt={area.name_he} className="photo" />
+                  <img src={imageSrc(area.image_url)} alt="" className="photo" />
                 ) : (
                   <div className="photo">[תמונה של {area.name_he}]</div>
                 )}
-                <h3>{area.name_en}</h3>
+                <h3>{area.name_he}</h3>
                 <p>{area.description}</p>
-              </article>
+                <span className="area-more">לכל הפרטים ←</span>
+              </Link>
             ))}
           </div>
         </div>
@@ -90,8 +91,8 @@ export default async function HomePage() {
             <div className="chef-photo">[תמונת המנה האהובה]</div>
           )}
           <div className="chef-text">
-            <p className="eyebrow latin">CHEF&apos;S SELECTION</p>
-            <h2 id="chef-title">המנות האהובות עלינו במיוחד</h2>
+            <p className="eyebrow latin">CHEF&apos;S SPECIALS</p>
+            <h2 id="chef-title">ספיישל השף</h2>
             {chef ? (
               <p>
                 <Link href={`/menu/${chef.id}`}>{chef.title}</Link>
@@ -99,7 +100,7 @@ export default async function HomePage() {
               </p>
             ) : null}
             <Link href="/chefs-selection" className="btn btn-light">
-              לבחירת השף
+              לכל המנות המיוחדות
             </Link>
           </div>
         </div>

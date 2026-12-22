@@ -3,8 +3,10 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { pool } = require('./db');
+const { runMigrations } = require('./migrate');
 const recipesRouter = require('./routes/recipes');
 const areasRouter = require('./routes/areas');
+const categoriesRouter = require('./routes/categories');
 const { router: uploadsRouter, UPLOAD_DIR, STORAGE } = require('./routes/uploads');
 
 const app = express();
@@ -27,6 +29,7 @@ app.get('/api/health', async (_req, res) => {
 
 app.use('/api/recipes', recipesRouter);
 app.use('/api/areas', areasRouter);
+app.use('/api/categories', categoriesRouter);
 app.use('/api/uploads', uploadsRouter);
 
 // תמונות שנשמרו במצב local
@@ -48,11 +51,26 @@ app.use((err, _req, res, _next) => {
   if (err.type === 'entity.too.large') {
     return res.status(413).json({ error: 'הקובץ גדול מדי' });
   }
+  if (err.code === '23503') {
+    return res.status(400).json({ error: 'החדר שנבחר לא קיים' });
+  }
+  if (err.code === '23505') {
+    return res.status(409).json({ error: 'השם הזה כבר קיים' });
+  }
   console.error(err);
   return res.status(500).json({ error: 'שגיאת שרת' });
 });
 
 const port = Number(process.env.PORT) || 8080;
-app.listen(port, () => {
-  console.log(`KRIMEAL API listening on port ${port}`);
-});
+
+// קודם מעדכנים את מבנה המסד, ורק אחר כך מתחילים לקבל בקשות
+runMigrations(pool)
+  .then(() => {
+    app.listen(port, () => {
+      console.log(`KRIMEAL API listening on port ${port}`);
+    });
+  })
+  .catch((err) => {
+    console.error(err.message);
+    process.exit(1);
+  });

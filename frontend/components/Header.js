@@ -1,28 +1,22 @@
 import Link from 'next/link';
 import { Emblem, Wordmark } from './Logo';
+import SeatingMenu from './SeatingMenu';
+import { getAreas } from '@/lib/api';
 
-const NAV = [
-  { href: '/#kitchen', label: 'The Kitchen' },
-  { href: '/#lounge', label: 'The Lounge' },
-  { href: '/#terrace', label: 'The Terrace' },
-  { href: '/menu', label: 'The Menu' },
-  { href: '/chefs-selection', label: "Chef's Selection" },
-];
+export default async function Header() {
+  const areas = await getAreas();
 
-export default function Header() {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Link href="/" className="brand">
+        <Link href="/" className="brand" aria-label="KRIMEAL – לדף הבית">
           <Emblem width={44} />
           <Wordmark className="wordmark-sm" />
         </Link>
         <nav aria-label="ניווט ראשי" className="main-nav">
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
-            </Link>
-          ))}
+          <SeatingMenu areas={areas.map(({ slug, name_he }) => ({ slug, name_he }))} />
+          <Link href="/menu">התפריט</Link>
+          <Link href="/chefs-selection">ספיישל השף</Link>
         </nav>
       </div>
     </header>

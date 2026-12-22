@@ -53,8 +53,8 @@ p { margin: 0; }
 .site-header { border-bottom: 1px solid var(--line); background: var(--cream); position: sticky; top: 0; z-index: 10; }
 .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; padding-bottom: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; direction: ltr; }
-.main-nav { display: flex; flex-wrap: wrap; gap: 8px 28px; font-family: var(--font-latin); font-size: 14px; font-weight: 500; letter-spacing: 0.08em; direction: ltr; }
-.main-nav a { padding: 8px 0; }
+.main-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; font-size: 17px; font-weight: 500; }
+.main-nav > a, .dropdown-toggle { padding: 10px 0; min-height: 44px; display: inline-flex; align-items: center; }
 
 /* פתיח */
 .hero { padding: 96px 24px 104px; text-align: center; }
@@ -145,9 +145,81 @@ p { margin: 0; }
 .alert { padding: 12px 16px; border-radius: 10px; background: #fbeaea; color: #7a2e2e; }
 .ok { padding: 12px 16px; border-radius: 10px; background: #e6f0e8; color: #2f5a3a; }
 
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--line); }
+.tab { font: inherit; font-size: 17px; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 16px; min-height: 44px; color: var(--slate); cursor: pointer; }
+.tab.is-active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 500; }
+.gallery-admin { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.gallery-admin li { display: flex; flex-direction: column; gap: 8px; }
+.gallery-admin img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--soft); }
+
+/* תפריט נפתח: מקומות ישיבה */
+.dropdown { position: relative; }
+.dropdown-toggle { gap: 6px; background: none; border: 0; font: inherit; color: var(--ink); cursor: pointer; }
+.dropdown-toggle:hover, .dropdown-toggle.is-active { color: var(--ink-deep); }
+.dropdown-caret { transition: transform 0.15s ease; }
+.dropdown-toggle[aria-expanded="true"] .dropdown-caret { transform: rotate(180deg); }
+.dropdown-menu { position: absolute; top: 100%; inset-inline-start: 0; z-index: 20; min-width: 190px; margin: 6px 0 0; padding: 8px; list-style: none; background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 32px rgba(47, 64, 82, 0.14); }
+.dropdown-menu a { display: block; padding: 10px 14px; border-radius: 10px; font-size: 16px; }
+.dropdown-menu a:hover, .dropdown-menu a[aria-current="page"] { background: var(--cream); }
+
+/* כרטיסי החדרים בדף הבית */
+a.area { color: inherit; }
+a.area:hover .photo { box-shadow: 0 10px 24px rgba(62, 82, 102, 0.16); }
+a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; letter-spacing: 0; direction: rtl; }
+.area-more { font-size: 15px; color: var(--mist); font-weight: 500; }
+
+/* עמוד חדר */
+.area-hero { position: relative; min-height: 420px; display: flex; align-items: flex-end; background: var(--band); color: var(--cream); overflow: hidden; }
+.area-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.area-hero-empty { background: var(--band); }
+.area-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(47, 64, 82, 0.85), rgba(47, 64, 82, 0.15) 60%); }
+.area-hero-text { position: relative; z-index: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 64px 24px 48px; display: flex; flex-direction: column; gap: 10px; }
+.area-hero-text .eyebrow { color: var(--line); text-align: right; }
+.area-hero-text h1 { font-size: clamp(40px, 7vw, 64px); }
+.area-hero-sub { font-size: 20px; max-width: 640px; color: #e4ebf1; }
+.section-tight { padding-top: 56px; padding-bottom: 56px; }
+.area-about { max-width: 720px; margin: 0 auto; font-size: 19px; line-height: 1.85; white-space: pre-line; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.gallery-item { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.gallery-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--soft); }
+.gallery-item:first-child { grid-column: span 2; }
+.gallery-item:first-child img { aspect-ratio: 16 / 9; }
+.gallery-item figcaption { font-size: 15px; color: var(--slate); }
+.other-areas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
+.pill-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* התפריט, בסגנון תפריט מסעדה */
+.menu-head { text-align: center; padding: 72px 24px 32px; }
+.menu-head h1 { font-size: clamp(40px, 6vw, 56px); margin-bottom: 4px; }
+.menu-bar { position: sticky; top: 77px; z-index: 9; background: var(--ink); box-shadow: 0 6px 16px rgba(47, 64, 82, 0.18); }
+.menu-bar-inner { max-width: 1200px; margin: 0 auto; padding: 0 16px; display: flex; overflow-x: auto; scrollbar-width: none; }
+.menu-bar-inner::-webkit-scrollbar { display: none; }
+.menu-bar a { flex: 0 0 auto; color: var(--cream); padding: 14px 18px; font-size: 16px; white-space: nowrap; position: relative; min-height: 48px; display: flex; align-items: center; }
+.menu-bar a + a::before { content: ""; position: absolute; inset-inline-start: 0; top: 14px; bottom: 14px; width: 1px; background: rgba(243, 241, 236, 0.3); }
+.menu-bar a:hover { color: var(--white); background: rgba(255, 255, 255, 0.08); }
+.menu-bar a.is-special { font-weight: 700; }
+.menu-sheet { max-width: 1000px; margin: 0 auto; padding: 40px 24px 96px; }
+.menu-section { scroll-margin-top: 150px; padding-top: 32px; }
+.menu-section-title { display: flex; align-items: center; gap: 18px; font-size: 28px; margin-bottom: 20px; }
+.menu-section-title::before, .menu-section-title::after { content: ""; flex: 1; height: 1px; background: #b7c8d6; }
+.menu-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px 32px; }
+.menu-item { display: flex; gap: 16px; align-items: center; padding: 12px; border-radius: 14px; color: inherit; }
+.menu-item:hover { background: var(--white); }
+.menu-item-img { width: 96px; height: 96px; flex: 0 0 96px; border-radius: 12px; object-fit: cover; background: var(--soft); }
+.menu-item-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.menu-item-name { font-size: 19px; font-weight: 500; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.menu-item-desc { font-size: 15px; color: var(--slate); line-height: 1.5; }
+.chef-mark { font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; background: var(--band); color: var(--cream); }
+
 @media (max-width: 720px) {
+  .gallery-item:first-child { grid-column: auto; }
+  .gallery-item:first-child img { aspect-ratio: 4 / 3; }
+  .menu-bar { top: 0; position: sticky; }
+  .area-hero { min-height: 320px; }
+
   .hero { padding: 64px 20px 72px; }
   .section { padding: 64px 20px; }
   .recipe-body { grid-template-columns: 1fr; }
-  .main-nav { gap: 4px 18px; font-size: 13px; }
+  .main-nav { gap: 0 20px; font-size: 16px; }
+  .site-header { position: static; }
 }

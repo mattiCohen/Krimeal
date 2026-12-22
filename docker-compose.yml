@@ -15,9 +15,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?חסר POSTGRES_PASSWORD בקובץ .env}
     volumes:
       - db-data:/var/lib/postgresql/data
-      # רץ אוטומטית רק בפעם הראשונה, כשהמסד ריק
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      # את הטבלאות יוצר ומעדכן השרת בכל הפעלה (backend/migrations)
     ports:
       # כדי לראות את המסד ב-pgAdmin: localhost, פורט 5433
       - "5433:5432"
