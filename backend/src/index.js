@@ -3,6 +3,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { pool } = require('./db');
+const { requireAdmin } = require('./middleware/auth');
 const { runMigrations } = require('./migrate');
 const recipesRouter = require('./routes/recipes');
 const areasRouter = require('./routes/areas');
@@ -26,6 +27,9 @@ app.get('/api/health', async (_req, res) => {
     res.status(503).json({ ok: false });
   }
 });
+
+// בדיקת סיסמת הניהול בכניסה למסך הניהול
+app.get('/api/auth/check', requireAdmin, (_req, res) => res.json({ ok: true }));
 
 app.use('/api/recipes', recipesRouter);
 app.use('/api/areas', areasRouter);

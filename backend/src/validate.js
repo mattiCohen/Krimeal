@@ -30,11 +30,9 @@ function validateRecipe(body) {
   const steps = cleanStringArray(body.steps ?? []);
   if (!ingredients || !steps) return { error: 'רכיבים ושלבים צריכים להיות רשימה' };
 
-  const servings = optionalInt(body.servings, 1);
   const prepMinutes = optionalInt(body.prep_minutes, 0);
-  if (Number.isNaN(servings) || Number.isNaN(prepMinutes)) {
-    return { error: 'מספר מנות וזמן הכנה צריכים להיות מספרים שלמים' };
-  }
+  if (Number.isNaN(prepMinutes)) return { error: 'זמן ההכנה צריך להיות מספר שלם של דקות' };
+  const yieldText = typeof body.yield_text === 'string' ? body.yield_text.trim().slice(0, 80) : '';
 
   const areaSlug = typeof body.area_slug === 'string' && body.area_slug.trim() ? body.area_slug.trim() : null;
   if (areaSlug && !AREA_SLUG.test(areaSlug)) return { error: 'החדר שנבחר לא תקין' };
@@ -45,7 +43,7 @@ function validateRecipe(body) {
       description: typeof body.description === 'string' ? body.description.trim() : '',
       category: typeof body.category === 'string' && body.category.trim() ? body.category.trim() : 'עיקריות',
       image_url: imageUrl,
-      servings,
+      yield_text: yieldText,
       prep_minutes: prepMinutes,
       ingredients,
       steps,

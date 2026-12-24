@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import RecipeCard from '@/components/RecipeCard';
 import { getArea, getAreas, getRecipes, imageSrc } from '@/lib/api';
+import { inRoom, toRoom } from '@/lib/text';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,7 +72,7 @@ export default async function AreaPage({ params }) {
       <section className="section" aria-labelledby="area-menu-title">
         <div className="container" style={{ padding: 0 }}>
           <div className="section-title">
-            <h2 id="area-menu-title">מה מגישים ב{area.name_he}</h2>
+            <h2 id="area-menu-title">מה מגישים {inRoom(area.name_he)}</h2>
           </div>
           {recipes.length ? (
             <div className="grid">
@@ -80,7 +81,7 @@ export default async function AreaPage({ params }) {
               ))}
             </div>
           ) : (
-            <p className="empty">עוד אין מנות ששייכות ל{area.name_he}. אפשר לשייך מנה לחדר בעמוד הניהול.</p>
+            <p className="empty">עוד אין מנות ששייכות {toRoom(area.name_he)}. אפשר לשייך מנה לחדר בעמוד הניהול.</p>
           )}
         </div>
       </section>

@@ -5,3 +5,7 @@ node_modules/
 *.log
 .DS_Store
 backend/uploads/
+
+# תמונות אישיות שלא עולות לגיטהב
+backend/images/
+images/

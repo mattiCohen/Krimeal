@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getRecipe, imageSrc } from '@/lib/api';
+import { inRoom, toSections } from '@/lib/text';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,12 +30,12 @@ export default async function RecipePage({ params }) {
           <h1>{recipe.title}</h1>
           {recipe.description ? <p style={{ fontSize: 18 }}>{recipe.description}</p> : null}
           <div className="meta">
-            {recipe.servings ? <span className="pill">{recipe.servings} מנות</span> : null}
+            {recipe.yield_text ? <span className="pill">{recipe.yield_text}</span> : null}
             {recipe.prep_minutes ? <span className="pill">{recipe.prep_minutes} דקות</span> : null}
             {recipe.is_chef_selection ? <span className="pill">ספיישל השף</span> : null}
             {recipe.area_slug ? (
               <Link href={`/areas/${recipe.area_slug}`} className="pill pill-link">
-                מוגש ב{recipe.area_name_he}
+                מוגש {inRoom(recipe.area_name_he)}
               </Link>
             ) : null}
           </div>
@@ -44,19 +45,33 @@ export default async function RecipePage({ params }) {
       <div className="recipe-body">
         <section className="ingredients" aria-labelledby="ing-title">
           <h2 id="ing-title">רכיבים</h2>
-          <ul>
-            {recipe.ingredients.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
+          {toSections(recipe.ingredients).map((sec, i) => (
+            <div key={i} className="recipe-group">
+              {sec.title ? <h3 className="recipe-subtitle">{sec.title}</h3> : null}
+              {sec.items.length ? (
+                <ul>
+                  {sec.items.map((item, j) => (
+                    <li key={j}>{item}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ))}
         </section>
         <section className="steps" aria-labelledby="steps-title">
           <h2 id="steps-title">אופן ההכנה</h2>
-          <ol>
-            {recipe.steps.map((step, i) => (
-              <li key={i}>{step}</li>
-            ))}
-          </ol>
+          {toSections(recipe.steps).map((sec, i) => (
+            <div key={i} className="recipe-group">
+              {sec.title ? <h3 className="recipe-subtitle">{sec.title}</h3> : null}
+              {sec.items.length ? (
+                <ol>
+                  {sec.items.map((step, j) => (
+                    <li key={j}>{step}</li>
+                  ))}
+                </ol>
+              ) : null}
+            </div>
+          ))}
         </section>
       </div>
     </article>

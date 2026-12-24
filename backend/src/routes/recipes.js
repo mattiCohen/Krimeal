@@ -5,7 +5,7 @@ const { validateRecipe } = require('../validate');
 
 const router = express.Router();
 
-const LIST_COLUMNS = `r.id, r.title, r.description, r.category, r.image_url, r.servings, r.prep_minutes,
+const LIST_COLUMNS = `r.id, r.title, r.description, r.category, r.image_url, r.yield_text, r.prep_minutes,
   r.is_chef_selection, r.area_slug`;
 
 // מוודא שהקטגוריה של המנה קיימת גם בטבלת הקטגוריות
@@ -70,10 +70,10 @@ router.post('/', requireAdmin, async (req, res, next) => {
   try {
     await pool.query(ENSURE_CATEGORY, [value.category]);
     const { rows } = await pool.query(
-      `INSERT INTO recipes (title, description, category, image_url, servings, prep_minutes, ingredients, steps,
+      `INSERT INTO recipes (title, description, category, image_url, yield_text, prep_minutes, ingredients, steps,
                             is_chef_selection, area_slug)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
-      [value.title, value.description, value.category, value.image_url, value.servings,
+      [value.title, value.description, value.category, value.image_url, value.yield_text,
         value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug],
     );
     res.status(201).json(rows[0]);
@@ -91,10 +91,10 @@ router.put('/:id', requireAdmin, async (req, res, next) => {
   try {
     await pool.query(ENSURE_CATEGORY, [value.category]);
     const { rows } = await pool.query(
-      `UPDATE recipes SET title=$1, description=$2, category=$3, image_url=$4, servings=$5,
+      `UPDATE recipes SET title=$1, description=$2, category=$3, image_url=$4, yield_text=$5,
               prep_minutes=$6, ingredients=$7, steps=$8, is_chef_selection=$9, area_slug=$10
        WHERE id=$11 RETURNING *`,
-      [value.title, value.description, value.category, value.image_url, value.servings,
+      [value.title, value.description, value.category, value.image_url, value.yield_text,
         value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, id],
     );
     if (!rows[0]) return res.status(404).json({ error: 'המנה לא נמצאה' });

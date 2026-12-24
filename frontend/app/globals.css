@@ -110,7 +110,7 @@ p { margin: 0; }
 /* עמוד מתכון */
 .recipe-page { max-width: 960px; margin: 0 auto; padding: 56px 24px 88px; }
 .recipe-hero { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; margin-bottom: 48px; }
-.recipe-hero img { flex: 1 1 380px; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; }
+.recipe-hero img { flex: 1 1 380px; width: 100%; max-width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: 20px; }
 .recipe-hero-text { flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px; }
 .recipe-hero-text h1 { font-size: clamp(32px, 5vw, 44px); }
 .meta { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -120,6 +120,8 @@ p { margin: 0; }
 .ingredients { background: var(--white); border-radius: var(--radius); padding: 24px 28px; border: 1px solid var(--line); align-self: start; }
 .ingredients ul { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; }
 .steps ol { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 16px; font-size: 17px; line-height: 1.7; }
+.recipe-group + .recipe-group { margin-top: 22px; }
+.recipe-subtitle { font-size: 19px; font-weight: 700; color: var(--ink-deep); margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .back-link { display: inline-block; margin-bottom: 24px; color: var(--slate); }
 
 /* קטגוריות בתפריט */
@@ -146,12 +148,16 @@ p { margin: 0; }
 .ok { padding: 12px 16px; border-radius: 10px; background: #e6f0e8; color: #2f5a3a; }
 
 .admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.admin-message { position: sticky; top: 90px; z-index: 5; box-shadow: 0 8px 20px rgba(47, 64, 82, 0.12); scroll-margin-top: 110px; }
+.field-hint { font-size: 14px; margin-top: -4px; }
+.enhance-toggle { font-size: 15px; align-items: flex-start; }
+.enhance-toggle input { margin-top: 3px; flex: 0 0 auto; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--line); }
 .tab { font: inherit; font-size: 17px; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 16px; min-height: 44px; color: var(--slate); cursor: pointer; }
 .tab.is-active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 500; }
 .gallery-admin { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .gallery-admin li { display: flex; flex-direction: column; gap: 8px; }
-.gallery-admin img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--soft); }
+.gallery-admin img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: var(--soft); }
 
 /* מקומות ישיבה */
 
@@ -177,11 +183,10 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .area-hero-sub { font-size: 20px; max-width: 640px; color: #e4ebf1; }
 .section-tight { padding-top: 56px; padding-bottom: 56px; }
 .area-about { max-width: 720px; margin: 0 auto; font-size: 19px; line-height: 1.85; white-space: pre-line; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-.gallery-item { margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.gallery-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--soft); }
-.gallery-item:first-child { grid-column: span 2; }
-.gallery-item:first-child img { aspect-ratio: 16 / 9; }
+/* גלריה בלי חיתוך: כל תמונה בפרופורציה המקורית שלה */
+.gallery { columns: 3 260px; column-gap: 16px; }
+.gallery-item { margin: 0 0 16px; break-inside: avoid; display: flex; flex-direction: column; gap: 8px; }
+.gallery-item img { width: 100%; height: auto; border-radius: 14px; background: var(--soft); }
 .gallery-item figcaption { font-size: 15px; color: var(--slate); }
 .other-areas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
 .pill-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
@@ -210,8 +215,6 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .chef-mark { font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; background: var(--band); color: var(--cream); }
 
 @media (max-width: 720px) {
-  .gallery-item:first-child { grid-column: auto; }
-  .gallery-item:first-child img { aspect-ratio: 4 / 3; }
   .menu-bar { top: 0; position: sticky; }
   .area-hero { min-height: 320px; }
 

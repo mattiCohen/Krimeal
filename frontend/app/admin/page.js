@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { API_URL, imageSrc } from '@/lib/api';
+import { enhancePhoto, shrinkPhoto } from '@/lib/enhance';
 
 const EMPTY = {
   title: '',
@@ -9,7 +10,7 @@ const EMPTY = {
   area_slug: '',
   description: '',
   image_url: '',
-  servings: '',
+  yield_text: '',
   prep_minutes: '',
   ingredients: '',
   steps: '',
@@ -34,24 +35,72 @@ export default function AdminPage() {
   const [editingId, setEditingId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  const messageRef = useRef(null);
+  const [enhance, setEnhance] = useState(true);
+
+  // כל הודעה (הצלחה או שגיאה) – גוללים אליה כדי שתראו אותה
+  useEffect(() => {
+    if (message && messageRef.current) {
+      messageRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [message]);
+
+  // ההעדפה של שיפור התמונות נשמרת בדפדפן
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('krimeal-enhance') === 'off') setEnhance(false);
+    } catch {
+      /* אין גישה לאחסון */
+    }
+  }, []);
+  function toggleEnhance(on) {
+    setEnhance(on);
+    try {
+      localStorage.setItem('krimeal-enhance', on ? 'on' : 'off');
+    } catch {
+      /* אין גישה לאחסון */
+    }
+  }
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('');
 
+  // בודק מול השרת שהסיסמה נכונה, לפני שנכנסים
+  async function checkToken(candidate) {
+    const res = await fetch(`${API_URL}/api/auth/check`, { headers: { Authorization: `Bearer ${candidate}` } });
+    return res.ok;
+  }
+
   useEffect(() => {
     const saved = sessionStorage.getItem('krimeal-admin-token');
-    if (saved) setToken(saved);
+    if (!saved) return;
+    checkToken(saved)
+      .then((ok) => {
+        if (ok) setToken(saved);
+        else sessionStorage.removeItem('krimeal-admin-token');
+      })
+      .catch((err) => console.error('[KRIMEAL] אין חיבור לשרת', err));
   }, []);
 
   const api = useCallback(
     async (path, options = {}) => {
-      const res = await fetch(`${API_URL}${path}`, {
-        ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-          ...(options.headers || {}),
-        },
-      });
+      const method = options.method || 'GET';
+      let res;
+      try {
+        res = await fetch(`${API_URL}${path}`, {
+          ...options,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+            ...(options.headers || {}),
+          },
+        });
+      } catch (err) {
+        console.error(`[KRIMEAL] ${method} ${API_URL}${path}: אין חיבור לשרת`, err);
+        throw new Error(`אין חיבור לשרת (${API_URL}). בדקו ש-Docker פועל`);
+      }
+      if (!res.ok && res.status !== 204) {
+        console.error(`[KRIMEAL] ${method} ${path} → ${res.status} ${res.statusText}`);
+      }
       if (res.status === 401) {
         sessionStorage.removeItem('krimeal-admin-token');
         setToken('');
@@ -73,7 +122,11 @@ export default function AdminPage() {
   }, [api]);
 
   useEffect(() => {
-    if (token) load().catch((e) => setMessage({ type: 'error', text: e.message }));
+    if (token)
+      load().catch((e) => {
+        console.error('[KRIMEAL]', e);
+        setMessage({ type: 'error', text: e.message });
+      });
   }, [token, load]);
 
   // הרצת פעולה עם הודעת הצלחה או שגיאה
@@ -85,6 +138,7 @@ export default function AdminPage() {
       if (okText) setMessage({ type: 'ok', text: okText });
       return true;
     } catch (err) {
+      console.error('[KRIMEAL]', err);
       setMessage({ type: 'error', text: err.message });
       return false;
     } finally {
@@ -92,7 +146,14 @@ export default function AdminPage() {
     }
   }
 
-  async function uploadImage(file) {
+  // kind: 'food' למנות (גוונים חמים יותר), 'room' למקומות הישיבה
+  async function uploadImage(original, kind = 'food') {
+    let file = original;
+    try {
+      file = enhance ? await enhancePhoto(original, { warm: kind === 'food' }) : await shrinkPhoto(original);
+    } catch (err) {
+      console.error('[KRIMEAL] עיבוד התמונה נכשל, מעלים את המקור', err);
+    }
     const { mode, uploadUrl, publicUrl } = await api('/api/uploads/presign', {
       method: 'POST',
       body: JSON.stringify({ contentType: file.type }),
@@ -133,7 +194,7 @@ export default function AdminPage() {
         area_slug: r.area_slug || '',
         description: r.description,
         image_url: r.image_url,
-        servings: r.servings ?? '',
+        yield_text: r.yield_text || '',
         prep_minutes: r.prep_minutes ?? '',
         ingredients: r.ingredients.join('\n'),
         steps: r.steps.join('\n'),
@@ -174,10 +235,20 @@ export default function AdminPage() {
         <form
           className="panel"
           style={{ maxWidth: 420, margin: '0 auto', width: '100%' }}
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            sessionStorage.setItem('krimeal-admin-token', tokenInput);
-            setToken(tokenInput);
+            setMessage(null);
+            try {
+              if (await checkToken(tokenInput)) {
+                sessionStorage.setItem('krimeal-admin-token', tokenInput);
+                setToken(tokenInput);
+              } else {
+                setMessage({ type: 'error', text: 'הסיסמה לא נכונה. היא נמצאת בשורה ADMIN_TOKEN בקובץ .env' });
+              }
+            } catch (err) {
+              console.error(`[KRIMEAL] ${API_URL}/api/auth/check: אין חיבור לשרת`, err);
+              setMessage({ type: 'error', text: `אין חיבור לשרת (${API_URL}). בדקו ש-Docker פועל` });
+            }
           }}
         >
           <h1 style={{ fontSize: 28 }}>כניסה לניהול</h1>
@@ -237,7 +308,7 @@ export default function AdminPage() {
       </div>
 
       {message ? (
-        <p className={message.type === 'ok' ? 'ok' : 'alert'} role="status">
+        <p ref={messageRef} className={`admin-message ${message.type === 'ok' ? 'ok' : 'alert'}`} role="status">
           {message.text}
         </p>
       ) : null}
@@ -276,8 +347,12 @@ export default function AdminPage() {
                 </select>
               </label>
               <label className="field">
-                מספר מנות
-                <input type="number" min="1" value={form.servings} onChange={set('servings')} />
+                כמות / גודל תבנית
+                <input
+                  value={form.yield_text}
+                  onChange={set('yield_text')}
+                  placeholder={'לדוגמה: תבנית עגולה 24 ס"מ'}
+                />
               </label>
               <label className="field">
                 זמן הכנה (דקות)
@@ -292,6 +367,10 @@ export default function AdminPage() {
                 placeholder="לדוגמה: לחם חם מהתנור, שמן זית וזעתר"
               />
             </label>
+            <p className="muted field-hint">
+              טיפ: שורה שמסתיימת בנקודתיים היא כותרת משנה, למשל &quot;לבסיס:&quot; או &quot;טיפים:&quot;. היא תופיע באתר
+              ככותרת, ולא כעוד רכיב או שלב.
+            </p>
             <div className="form-grid">
               <label className="field">
                 רכיבים (רכיב בכל שורה)
@@ -307,6 +386,7 @@ export default function AdminPage() {
                 תמונה (חובה)
                 <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onRecipeImage} disabled={busy} />
               </label>
+              <EnhanceToggle enhance={enhance} onChange={toggleEnhance} />
               {form.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={imageSrc(form.image_url)} alt="" className="thumb" style={{ width: 96, height: 96 }} />
@@ -395,9 +475,22 @@ export default function AdminPage() {
         <CategoriesPanel categories={categories} api={api} run={run} reload={load} busy={busy} />
       ) : null}
 
+      {tab === 'areas' ? (
+        <div className="panel">
+          <EnhanceToggle enhance={enhance} onChange={toggleEnhance} />
+        </div>
+      ) : null}
+
       {tab === 'areas'
         ? areas.map((a) => (
-            <AreaPanel key={a.slug} area={a} api={api} run={run} uploadImage={uploadImage} busy={busy} />
+            <AreaPanel
+              key={a.slug}
+              area={a}
+              api={api}
+              run={run}
+              uploadImage={(file) => uploadImage(file, 'room')}
+              busy={busy}
+            />
           ))
         : null}
     </div>
@@ -421,7 +514,7 @@ function CategoriesPanel({ categories, api, run, reload, busy }) {
         קטגוריות בתפריט
       </h2>
       <p className="muted">
-        הקטגוריות מופיעות בתפריט לפי המספר שבעמודה &quot;סדר&quot;, מהקטן לגדול. רק קטגוריות שיש בהן מנות מוצגות באתר.
+        הקטגוריות מופיעות בתפריט לפי המספר שבעמודה &quot;סדר&quot;, מהקטן לגדול. קטגוריה שלא מתאימה לכם אפשר למחוק.
       </p>
       <ul className="admin-list">
         {categories.map((c) => (
@@ -517,7 +610,7 @@ function AreaPanel({ area, api, run, uploadImage, busy }) {
   }, [api, area.slug]);
 
   useEffect(() => {
-    reload().catch(() => {});
+    reload().catch((err) => console.error('[KRIMEAL]', err));
   }, [reload]);
 
   const current = detail || area;
@@ -626,5 +719,18 @@ function AreaPanel({ area, api, run, uploadImage, busy }) {
         </ul>
       ) : null}
     </section>
+  );
+}
+
+// ---------- שיפור תמונות אוטומטי ----------
+function EnhanceToggle({ enhance, onChange }) {
+  return (
+    <label className="check enhance-toggle">
+      <input type="checkbox" checked={enhance} onChange={(e) => onChange(e.target.checked)} />
+      <span>
+        שיפור תמונה אוטומטי לפני ההעלאה: תאורה, צבעים, חדות והבלטת המנה
+        <span className="muted"> (התמונה נשארת שלכם, רק נראית מוגשת יותר)</span>
+      </span>
+    </label>
   );
 }
