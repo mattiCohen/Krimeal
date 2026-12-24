@@ -6,8 +6,8 @@ const { requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
-// STORAGE=local: התמונות נשמרות בתיקייה בשרת (מתאים ל-Docker במחשב הביתי)
-// STORAGE=s3:    התמונות עולות ישירות ל-AWS S3
+// STORAGE=local: התמונות נשמרות בתיקייה בשרת (Docker במחשב הביתי)
+// STORAGE=blob:  התמונות נשמרות ב-Vercel Blob (בענן). צריך את BLOB_READ_WRITE_TOKEN
 const STORAGE = process.env.STORAGE || 'local';
 const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || path.join(__dirname, '..', '..', 'uploads'));
 
@@ -23,49 +23,29 @@ function newName(ext) {
 }
 
 // POST /api/uploads/presign  { contentType }
-// מחזיר לאן להעלות את התמונה (uploadUrl) ואת הכתובת שנשמרת במתכון (publicUrl)
-router.post('/presign', requireAdmin, async (req, res, next) => {
+// מחזיר לאן להעלות את התמונה. בשני המצבים היא עולה דרך השרת שלנו
+router.post('/presign', requireAdmin, (req, res) => {
   const contentType = String(req.body.contentType || '');
   const ext = ALLOWED[contentType];
   if (!ext) return res.status(400).json({ error: 'אפשר להעלות רק JPG, PNG או WEBP' });
-
   const name = newName(ext);
-
-  if (STORAGE === 'local') {
-    return res.json({
-      mode: 'local',
-      uploadUrl: `/api/uploads/local/${name}`,
-      publicUrl: `/uploads/${name}`,
-    });
-  }
-
-  try {
-    // נטען רק במצב S3
-    const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
-    const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
-    const s3 = new S3Client({ region: process.env.AWS_REGION });
-    const key = `recipes/${name}`;
-    const uploadUrl = await getSignedUrl(
-      s3,
-      new PutObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key, ContentType: contentType }),
-      { expiresIn: 300 },
-    );
-    return res.json({ mode: 's3', uploadUrl, publicUrl: `${process.env.S3_PUBLIC_URL}/${key}` });
-  } catch (err) {
-    return next(err);
-  }
+  return res.json({
+    mode: 'local',
+    uploadUrl: `/api/uploads/local/${name}`,
+    publicUrl: `/uploads/${name}`,
+  });
 });
 
-// PUT /api/uploads/local/:name  (מצב local בלבד) – גוף הבקשה הוא קובץ התמונה עצמו
+// PUT /api/uploads/local/:name – גוף הבקשה הוא קובץ התמונה עצמו
 router.put(
   '/local/:name',
   requireAdmin,
-  express.raw({ type: Object.keys(ALLOWED), limit: '10mb' }),
+  // בענן Vercel מגביל בקשה ל-4.5MB. התמונות מוקטנות בדפדפן לפני ההעלאה
+  express.raw({ type: Object.keys(ALLOWED), limit: STORAGE === 'blob' ? '4mb' : '10mb' }),
   async (req, res, next) => {
-    if (STORAGE !== 'local') return res.status(404).json({ error: 'Not found' });
-
     const { name } = req.params;
-    const ext = ALLOWED[req.get('content-type')];
+    const contentType = req.get('content-type');
+    const ext = ALLOWED[contentType];
     if (!SAFE_NAME.test(name) || !ext || !name.endsWith(`.${ext}`)) {
       return res.status(400).json({ error: 'קובץ לא תקין' });
     }
@@ -74,6 +54,17 @@ router.put(
     }
 
     try {
+      if (STORAGE === 'blob') {
+        // נטען רק בענן
+        const { put } = require('@vercel/blob');
+        const blob = await put(`recipes/${name}`, req.body, {
+          access: 'public',
+          contentType,
+          addRandomSuffix: false,
+          cacheControlMaxAge: 60 * 60 * 24 * 365,
+        });
+        return res.status(201).json({ publicUrl: blob.url });
+      }
       await fs.promises.mkdir(UPLOAD_DIR, { recursive: true });
       await fs.promises.writeFile(path.join(UPLOAD_DIR, name), req.body, { flag: 'wx' });
       return res.status(201).json({ publicUrl: `/uploads/${name}` });

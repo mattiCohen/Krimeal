@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getRecipe, imageSrc } from '@/lib/api';
 import { inRoom, toSections } from '@/lib/text';
+import BackToMenu from '@/components/BackToMenu';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,9 +19,7 @@ export default async function RecipePage({ params }) {
 
   return (
     <article className="recipe-page">
-      <Link href="/menu" className="back-link">
-        → חזרה לתפריט
-      </Link>
+      <BackToMenu categoryAnchor={recipe.category_id ? `cat-${recipe.category_id}` : null} />
 
       <div className="recipe-hero">
         {/* eslint-disable-next-line @next/next/no-img-element */}

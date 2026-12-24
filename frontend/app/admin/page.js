@@ -168,6 +168,13 @@ export default function AdminPage() {
           })
         : await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
     if (!put.ok) throw new Error('העלאת התמונה נכשלה');
+    // בענן השרת מחזיר את הכתובת הסופית של התמונה
+    try {
+      const saved = await put.json();
+      if (saved && saved.publicUrl) return saved.publicUrl;
+    } catch {
+      /* תשובה בלי גוף: משתמשים בכתובת המקורית */
+    }
     return publicUrl;
   }
 

@@ -9,3 +9,8 @@ backend/uploads/
 # תמונות אישיות שלא עולות לגיטהב
 backend/images/
 images/
+
+# קבצי העברה לענן
+krimeal.sql
+uploads-export/
+.vercel

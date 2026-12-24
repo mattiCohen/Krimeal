@@ -12,11 +12,23 @@ const { router: uploadsRouter, UPLOAD_DIR, STORAGE } = require('./routes/uploads
 
 const app = express();
 
+// קודם מעדכנים את מבנה המסד. כל בקשה מחכה שהעדכון יסתיים (חשוב בענן, שם השרת עולה לפי דרישה)
+const ready = runMigrations(pool);
+ready.catch((err) => console.error('Migrations failed:', err.message));
+
 const allowedOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost:3000')
   .split(',')
   .map((o) => o.trim());
 
 app.use(cors({ origin: allowedOrigins }));
+app.use(async (_req, _res, next) => {
+  try {
+    await ready;
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 app.use(express.json({ limit: '200kb' }));
 
 app.get('/api/health', async (_req, res) => {
@@ -65,16 +77,16 @@ app.use((err, _req, res, _next) => {
   return res.status(500).json({ error: 'שגיאת שרת' });
 });
 
-const port = Number(process.env.PORT) || 8080;
+// ב-Vercel השרת רץ כפונקציה, ולכן מייצאים את האפליקציה. במחשב וב-Docker הוא מאזין לפורט רגיל
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT) || 8080;
+  ready
+    .then(() => {
+      app.listen(port, () => {
+        console.log(`KRIMEAL API listening on port ${port}`);
+      });
+    })
+    .catch(() => process.exit(1));
+}
 
-// קודם מעדכנים את מבנה המסד, ורק אחר כך מתחילים לקבל בקשות
-runMigrations(pool)
-  .then(() => {
-    app.listen(port, () => {
-      console.log(`KRIMEAL API listening on port ${port}`);
-    });
-  })
-  .catch((err) => {
-    console.error(err.message);
-    process.exit(1);
-  });
+module.exports = app;

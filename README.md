@@ -4,9 +4,9 @@
 
 | שכבה | טכנולוגיה | ענן |
 |---|---|---|
-| מסד נתונים | PostgreSQL | AWS RDS |
-| צד שרת | Node.js + Express | AWS Elastic Beanstalk |
-| תמונות | S3 (העלאה ישירה בכתובת חתומה) | AWS S3 |
+| מסד נתונים | PostgreSQL | Neon (דרך Vercel) |
+| צד שרת | Node.js + Express | Vercel |
+| תמונות | תיקייה מקומית (Docker) או Vercel Blob | Vercel Blob |
 | צד לקוח | Next.js (App Router) + CSS רספונסיבי | Vercel |
 
 ## מבנה הפרויקט
@@ -18,7 +18,7 @@ backend/    API ב-Express
   src/routes/recipes.js   מתכונים (קריאה פתוחה, כתיבה לניהול בלבד)
   src/routes/areas.js     מקומות הישיבה: המטבח, הסלון והמרפסת, עם גלריה
   src/routes/categories.js קטגוריות התפריט וסדר ההצגה שלהן
-  src/routes/uploads.js   כתובת חתומה להעלאת תמונה ל-S3
+  src/routes/uploads.js   העלאת תמונות (תיקייה מקומית או Vercel Blob)
   scripts/migrate.js      מריץ את קובצי ה-migrations בלי להפעיל את השרת
 frontend/   אתר Next.js
   app/page.js                 דף הבית
@@ -27,7 +27,6 @@ frontend/   אתר Next.js
   app/menu/[id]/page.js       עמוד מתכון
   app/chefs-selection/page.js ספיישל השף
   app/admin/page.js           ניהול: הוספה ועריכה של מנות ותמונות
-aws/        הגדרות CORS ומדיניות קריאה ל-S3
 ```
 
 ## API
@@ -84,25 +83,9 @@ npm run dev               # http://localhost:3000
 
 עמוד הניהול נמצא ב-`/admin`. מתחברים אליו עם ה-`ADMIN_TOKEN`.
 
-## פריסה ל-AWS (מסד נתונים + שרת)
+## העלאה לענן
 
-1. **RDS**: יוצרים מסד PostgreSQL. ב-Security Group פותחים פורט 5432 רק לשרת (Elastic Beanstalk).
-2. **S3**: יוצרים bucket בשם `krimeal-images`.
-   - Permissions › Block public access: מבטלים את החסימה של bucket policies בלבד.
-   - Bucket policy: התוכן של `aws/s3-bucket-policy.json`. הוא מאפשר קריאה רק לתיקייה `recipes/`.
-   - CORS: התוכן של `aws/s3-cors.json`, עם כתובת האתר ב-Vercel.
-3. **Elastic Beanstalk**: סביבה מסוג Node.js. מעלים את תיקיית `backend` (zip), או מריצים `eb init` ואחר כך `eb deploy`.
-   - Configuration › Environment properties: כל המשתנים מ-`.env.example`, עם `DATABASE_SSL=true`.
-   - ל-Instance profile של הסביבה מוסיפים הרשאת `s3:PutObject` על `arn:aws:s3:::krimeal-images/recipes/*`.
-4. מריצים פעם אחת את `npm run db:migrate` מול ה-RDS, למשל ממחשב שקיבל גישה זמנית ל-Security Group.
-5. כדאי לשים את השרת מאחורי HTTPS, עם תעודה מ-ACM על ה-Load Balancer של הסביבה. Vercel מגיש את האתר ב-HTTPS, ודפדפנים חוסמים קריאות ממנו לשרת ב-HTTP.
-
-## פריסה ל-Vercel (צד לקוח)
-
-1. מעלים את הפרויקט ל-GitHub ומייבאים אותו ל-Vercel.
-2. **Root Directory**: `frontend`.
-3. Environment Variables: `NEXT_PUBLIC_API_URL=https://api.your-domain.com`.
-4. בשרת מעדכנים `FRONTEND_ORIGIN=https://your-site.vercel.app`, ואת אותה כתובת ב-CORS של S3.
+ההוראות המלאות להעלאה ל-Vercel (שרת, אתר, מסד ותמונות) נמצאות ב-[DEPLOY.md](DEPLOY.md).
 
 ## עיצוב
 

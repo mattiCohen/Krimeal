@@ -4,9 +4,10 @@ const useSsl = process.env.DATABASE_SSL === 'true';
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  // ב-AWS RDS החיבור מוצפן. לאבטחה מלאה אפשר לטעון את תעודת ה-CA של RDS במקום rejectUnauthorized:false
+  // בענן (Neon) החיבור מוצפן
   ssl: useSsl ? { rejectUnauthorized: false } : false,
-  max: 10,
+  // בענן כל פונקציה פותחת מעט חיבורים
+  max: process.env.VERCEL ? 3 : 10,
 });
 
 pool.on('error', (err) => {

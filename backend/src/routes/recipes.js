@@ -52,8 +52,11 @@ router.get('/:id', async (req, res, next) => {
   if (!id) return res.status(400).json({ error: 'מזהה לא תקין' });
   try {
     const { rows } = await pool.query(
-      `SELECT r.*, a.name_he AS area_name_he, a.name_en AS area_name_en
-       FROM recipes r LEFT JOIN areas a ON a.slug = r.area_slug WHERE r.id = $1`,
+      `SELECT r.*, a.name_he AS area_name_he, a.name_en AS area_name_en, c.id AS category_id
+       FROM recipes r
+       LEFT JOIN areas a ON a.slug = r.area_slug
+       LEFT JOIN categories c ON c.name = r.category
+       WHERE r.id = $1`,
       [id],
     );
     if (!rows[0]) return res.status(404).json({ error: 'המנה לא נמצאה' });
