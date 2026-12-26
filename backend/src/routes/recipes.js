@@ -123,8 +123,30 @@ router.get('/:id/pairings', async (req, res, next) => {
     );
     if (manual.rows.length) return res.json(manual.rows);
 
-    // פרווה הולכת עם הכול. מנה שעוד לא סומנה – רק עם פרווה
     const allowed = { meat: ['meat', 'parve'], dairy: ['dairy', 'parve'], parve: ['meat', 'dairy', 'parve'] }[me.kashrut] || ['parve'];
+
+    // לא נבחר למנה הזו, אבל היא נבחרה ל"הולך טוב עם" של מנה אחרת?
+    // אז מציגים את המנה ההיא ואת שאר המנות שנבחרו איתה
+    const group = await pool.query(
+      `WITH owners AS (SELECT recipe_id AS id, 0 AS rank FROM recipe_pairings WHERE paired_id = $1),
+            siblings AS (SELECT p.paired_id AS id, 1000 + p.sort_order AS rank
+                         FROM recipe_pairings p JOIN owners o ON o.id = p.recipe_id
+                         WHERE p.paired_id <> $1),
+            picks AS (SELECT id, MIN(rank) AS rank FROM (SELECT * FROM owners UNION ALL SELECT * FROM siblings) x GROUP BY id)
+       SELECT ${LIST_COLUMNS}
+       FROM picks JOIN recipes r ON r.id = picks.id ${RATINGS_JOIN}
+       WHERE r.kashrut = ANY($2)
+       ORDER BY picks.rank, r.title
+       LIMIT 12`,
+      [id, allowed],
+    );
+    if (group.rows.length) {
+      // מנה פרווה בכמה קבוצות: לא מערבבים בשרי וחלבי, נשארים עם הסוג של הראשונה
+      const side = group.rows.find((r) => r.kashrut !== 'parve')?.kashrut;
+      return res.json(group.rows.filter((r) => r.kashrut === 'parve' || r.kashrut === side));
+    }
+
+    // אוטומטי: פרווה הולכת עם הכול. מנה שעוד לא סומנה – רק עם פרווה
     const { rows } = await pool.query(
       `SELECT ${LIST_COLUMNS}
        FROM recipes r ${RATINGS_JOIN}
