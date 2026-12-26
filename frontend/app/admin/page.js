@@ -79,7 +79,7 @@ export default function AdminPage() {
         });
       } catch (err) {
         console.error(`[KRIMEAL] ${method} ${API_URL}${path}: אין חיבור לשרת`, err);
-        throw new Error(`אין חיבור לשרת (${API_URL}). בדקו ש-Docker פועל`);
+        throw new Error('אין חיבור לשרת. נסו שוב בעוד רגע');
       }
       if (!res.ok && res.status !== 204) {
         console.error(`[KRIMEAL] ${method} ${path} → ${res.status} ${res.statusText}`);

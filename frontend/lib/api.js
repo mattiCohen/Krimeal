@@ -1,8 +1,9 @@
-// כתובת השרת כפי שהדפדפן רואה אותו (נקבעת בזמן ה-build)
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081';
+// כתובת השרת כפי שהדפדפן רואה אותו (נקבעת בזמן ה-build, ב-next.config.mjs).
+// ריק = אותה כתובת של האתר, והבקשות מועברות לשרת (בענן)
+export const API_URL = process.env.KRIMEAL_BROWSER_API ?? 'http://localhost:8081';
 
 // כתובת השרת מתוך השרת של Next.js. ב-Docker זה שם השירות ברשת הפנימית
-const SERVER_API_URL = process.env.API_URL_INTERNAL || API_URL;
+const SERVER_API_URL = process.env.API_URL_INTERNAL || process.env.API_ORIGIN || API_URL;
 
 // תמונות שנשמרו מקומית נשמרות כ-/uploads/... ומוגשות מהשרת
 export function imageSrc(url) {
