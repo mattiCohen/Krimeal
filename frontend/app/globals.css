@@ -184,9 +184,11 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .section-tight { padding-top: 56px; padding-bottom: 56px; }
 .area-about { max-width: 720px; margin: 0 auto; font-size: 19px; line-height: 1.85; white-space: pre-line; }
 /* גלריה בלי חיתוך: כל תמונה בפרופורציה המקורית שלה */
-.gallery { columns: 3 260px; column-gap: 16px; }
-.gallery-item { margin: 0 0 16px; break-inside: avoid; display: flex; flex-direction: column; gap: 8px; }
-.gallery-item img { width: 100%; height: auto; border-radius: 14px; background: var(--soft); }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.gallery-item { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.gallery-link { display: block; border-radius: 14px; overflow: hidden; }
+.gallery-item img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--soft); transition: transform 0.25s ease; }
+.gallery-link:hover img { transform: scale(1.03); }
 .gallery-item figcaption { font-size: 15px; color: var(--slate); }
 .other-areas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
 .pill-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
@@ -254,3 +256,30 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .heart-on-menu svg { width: 18px; height: 18px; }
 .heart-labeled { width: auto; height: 46px; padding: 0 20px; border: 2px solid var(--ink); box-shadow: none; background: transparent; font-size: 16px; font-weight: 500; }
 .heart-labeled.is-on { border-color: #b4464b; }
+
+/* ---------- כרטיסי מנות באותו גובה ---------- */
+.grid { align-items: stretch; }
+.card-wrap { display: flex; }
+.card-wrap > .recipe-card { flex: 1; }
+.recipe-card-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; line-height: 1.3; }
+.recipe-card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 3em; line-height: 1.5; }
+
+/* ---------- תגובות ---------- */
+.comments { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 20px; }
+.comments h2 { font-size: 26px; }
+.comments-guest { font-size: 17px; }
+.comments-guest a { text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.comment-form { display: flex; flex-direction: column; gap: 10px; }
+.comment-form textarea { font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid #b7c8d6; border-radius: 12px; background: var(--white); color: var(--ink); resize: vertical; min-height: 84px; }
+.comment-list, .reply-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.comment { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; }
+.reply-list { margin-top: 6px; }
+.comment.reply { background: var(--soft); border: 0; border-inline-start: 3px solid var(--ink); border-radius: 12px; margin-inline-start: 24px; }
+.comment-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.comment-author { font-weight: 700; }
+.chef-badge { background: var(--ink); color: var(--cream); font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; }
+.comment-date { font-size: 13px; color: var(--slate); }
+.comment-text { margin: 0; font-size: 16px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-delete, .comment-reply-btn { font: inherit; background: none; border: 0; padding: 4px 0; cursor: pointer; color: var(--steel); text-decoration: underline; text-underline-offset: 3px; }
+.comment-delete { font-size: 13px; margin-inline-start: auto; }
+.comment-reply-btn { align-self: flex-start; font-size: 15px; }

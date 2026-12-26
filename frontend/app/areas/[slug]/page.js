@@ -57,8 +57,11 @@ export default async function AreaPage({ params }) {
             <div className="gallery">
               {area.images.map((img) => (
                 <figure key={img.id} className="gallery-item">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={imageSrc(img.image_url)} alt={img.caption || area.name_he} loading="lazy" />
+                  {/* לחיצה פותחת את התמונה המלאה */}
+                  <a href={imageSrc(img.image_url)} target="_blank" rel="noreferrer" className="gallery-link">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={imageSrc(img.image_url)} alt={img.caption || area.name_he} loading="lazy" />
+                  </a>
                   {img.caption ? <figcaption>{img.caption}</figcaption> : null}
                 </figure>
               ))}

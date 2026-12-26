@@ -9,7 +9,7 @@ export default function RecipeCard({ recipe }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageSrc(recipe.image_url)} alt={recipe.title} className="recipe-card-img" loading="lazy" />
         <span className="recipe-card-title">{recipe.title}</span>
-        {recipe.description ? <span className="recipe-card-desc">{recipe.description}</span> : null}
+        <span className="recipe-card-desc">{recipe.description || ""}</span>
       </Link>
       <HeartButton recipeId={recipe.id} title={recipe.title} className="heart-on-card" />
     </div>

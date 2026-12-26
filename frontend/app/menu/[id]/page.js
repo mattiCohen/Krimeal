@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getRecipe, imageSrc } from '@/lib/api';
 import { inRoom, toSections } from '@/lib/text';
 import HeartButton from '@/components/HeartButton';
+import Comments from '@/components/Comments';
 import BackToMenu from '@/components/BackToMenu';
 
 export const dynamic = 'force-dynamic';
@@ -77,6 +78,8 @@ export default async function RecipePage({ params }) {
           ))}
         </section>
       </div>
+
+      <Comments recipeId={recipe.id} />
     </article>
   );
 }
