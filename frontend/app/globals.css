@@ -240,3 +240,6 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 @media (max-width: 640px) {
   .user-hello { display: none; }
 }
+.legal-page h1 { font-size: 36px; margin-bottom: 6px; }
+.legal-page h2 { font-size: 22px; margin: 28px 0 8px; }
+.legal-page p { font-size: 17px; line-height: 1.75; }
