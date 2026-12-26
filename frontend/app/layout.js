@@ -1,6 +1,7 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { AuthProvider } from '@/components/AuthProvider';
+import { FavoritesProvider } from '@/components/FavoritesProvider';
 import './globals.css';
 
 export const metadata = {
@@ -22,9 +23,11 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <AuthProvider>
-          <Header />
-          <main>{children}</main>
-          <Footer />
+          <FavoritesProvider>
+            <Header />
+            <main>{children}</main>
+            <Footer />
+          </FavoritesProvider>
         </AuthProvider>
       </body>
     </html>

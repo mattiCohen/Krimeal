@@ -243,3 +243,14 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .legal-page h1 { font-size: 36px; margin-bottom: 6px; }
 .legal-page h2 { font-size: 22px; margin: 28px 0 8px; }
 .legal-page p { font-size: 17px; line-height: 1.75; }
+
+/* ---------- לב ומועדפים ---------- */
+.card-wrap, .menu-li { position: relative; }
+.heart { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 44px; height: 44px; border-radius: 999px; border: 0; background: rgba(250, 247, 242, 0.92); color: var(--ink); cursor: pointer; box-shadow: 0 2px 8px rgba(30, 45, 60, 0.18); transition: transform 0.12s ease; font: inherit; }
+.heart:hover { transform: scale(1.08); }
+.heart.is-on { color: #b4464b; }
+.heart-on-card { position: absolute; top: 24px; inset-inline-start: 24px; }
+.heart-on-menu { position: absolute; top: 18px; inset-inline-start: 18px; width: 36px; height: 36px; }
+.heart-on-menu svg { width: 18px; height: 18px; }
+.heart-labeled { width: auto; height: 46px; padding: 0 20px; border: 2px solid var(--ink); box-shadow: none; background: transparent; font-size: 16px; font-weight: 500; }
+.heart-labeled.is-on { border-color: #b4464b; }

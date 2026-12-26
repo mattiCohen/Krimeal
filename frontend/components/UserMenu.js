@@ -25,6 +25,9 @@ export default function UserMenu() {
   return (
     <span className="user-menu">
       <span className="user-hello">שלום, {user.name}</span>
+      <Link href="/favorites" className="btn btn-sm" aria-label="המועדפים שלי">
+        ♥ המועדפים
+      </Link>
       {isAdmin ? (
         <Link href="/admin" className="btn btn-sm btn-primary">
           ניהול

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getRecipe, imageSrc } from '@/lib/api';
 import { inRoom, toSections } from '@/lib/text';
+import HeartButton from '@/components/HeartButton';
 import BackToMenu from '@/components/BackToMenu';
 
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,9 @@ export default async function RecipePage({ params }) {
                 מוגש {inRoom(recipe.area_name_he)}
               </Link>
             ) : null}
+          </div>
+          <div>
+            <HeartButton recipeId={recipe.id} title={recipe.title} withLabel />
           </div>
         </div>
       </div>

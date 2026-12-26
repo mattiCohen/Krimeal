@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { getCategories, getRecipes, imageSrc } from '@/lib/api';
+import HeartButton from '@/components/HeartButton';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'התפריט · KRIMEAL' };
 
 function MenuItem({ recipe }) {
   return (
-    <li>
+    <li className="menu-li">
       <Link href={`/menu/${recipe.id}`} className="menu-item">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageSrc(recipe.image_url)} alt="" className="menu-item-img" loading="lazy" />
@@ -18,6 +19,7 @@ function MenuItem({ recipe }) {
           {recipe.description ? <span className="menu-item-desc">{recipe.description}</span> : null}
         </span>
       </Link>
+      <HeartButton recipeId={recipe.id} title={recipe.title} className="heart-on-menu" />
     </li>
   );
 }

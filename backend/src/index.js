@@ -5,6 +5,7 @@ const cors = require('cors');
 const { pool } = require('./db');
 const { loadUser } = require('./middleware/auth');
 const authRouter = require('./routes/auth');
+const favoritesRouter = require('./routes/favorites');
 const { runMigrations } = require('./migrate');
 const recipesRouter = require('./routes/recipes');
 const areasRouter = require('./routes/areas');
@@ -45,6 +46,7 @@ app.get('/api/health', async (_req, res) => {
 
 // הרשמה, התחברות (כולל גוגל) ופרטי המשתמש
 app.use('/api/auth', authRouter);
+app.use('/api/favorites', favoritesRouter);
 
 app.use('/api/recipes', recipesRouter);
 app.use('/api/areas', areasRouter);
