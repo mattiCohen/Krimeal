@@ -296,3 +296,33 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .star-btn:hover { transform: scale(1.1); }
 .comment.by-chef { border-color: var(--ink); }
 .chef-badge { white-space: nowrap; }
+
+/* ---------- בשרי / חלבי / פרווה ---------- */
+.kosher { display: inline-flex; align-items: center; font-family: var(--font-he, inherit); font-size: 12px; font-weight: 500; letter-spacing: 0; line-height: 1; padding: 4px 10px; border-radius: 999px; white-space: nowrap; direction: rtl; }
+.kosher-meat { background: #f6e4e2; color: #8a3530; }
+.kosher-dairy { background: #e1ebf5; color: #2c5580; }
+.kosher-parve { background: #e5efe3; color: #3f6b3c; }
+.pill.kosher { font-size: 15px; padding: 6px 16px; border: 0; }
+.wing-badge { font-size: 15px; padding: 6px 16px; align-self: center; }
+.area h3.area-title { display: flex; direction: rtl; flex-direction: row; justify-content: flex-start; text-align: right; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- הולך טוב עם ---------- */
+.pairings { margin-top: 56px; display: flex; flex-direction: column; gap: 6px; }
+.pairings h2 { font-size: 26px; }
+.pairings-sub { margin: 0 0 14px; font-size: 15px; }
+.pairings-viewport { overflow-x: auto; margin: 0 -24px; padding: 4px 24px 12px; }
+.pairings-viewport.is-moving { overflow: hidden; -webkit-mask-image: linear-gradient(to left, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(to left, transparent, #000 6%, #000 94%, transparent); }
+.pairings-track { list-style: none; margin: 0; padding: 0; display: flex; width: max-content; }
+.pairings-track li { padding-inline-end: 16px; }
+.is-moving .pairings-track { animation: pairings-slide linear infinite; }
+.is-moving:hover .pairings-track, .is-moving:focus-within .pairings-track, .is-moving:active .pairings-track { animation-play-state: paused; }
+/* באתר מימין לשמאל: השורה זזה ימינה, והעותק השני ממלא את המקום בלי קפיצה */
+@keyframes pairings-slide { from { transform: translateX(0); } to { transform: translateX(50%); } }
+.pairing { display: flex; flex-direction: column; gap: 8px; width: 200px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; color: inherit; }
+.pairing img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; background: var(--soft); }
+.pairing-title { font-weight: 500; font-size: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; line-height: 1.3; }
+.pairing-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; color: var(--slate); }
+@media (prefers-reduced-motion: reduce) {
+  .is-moving .pairings-track { animation: none; }
+  .pairings-viewport.is-moving { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+}

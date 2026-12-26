@@ -9,6 +9,7 @@ const EMPTY = {
   title: '',
   category: 'עיקריות',
   area_slug: '',
+  kashrut: '',
   description: '',
   image_url: '',
   yield_text: '',
@@ -182,6 +183,7 @@ export default function AdminPage() {
         title: r.title,
         category: r.category,
         area_slug: r.area_slug || '',
+        kashrut: r.kashrut || '',
         description: r.description,
         image_url: r.image_url,
         yield_text: r.yield_text || '',
@@ -309,13 +311,35 @@ export default function AdminPage() {
               </label>
               <label className="field">
                 באיזה חדר מגישים
-                <select value={form.area_slug} onChange={set('area_slug')}>
+                <select
+                  value={form.area_slug}
+                  onChange={(e) => {
+                    const slug = e.target.value;
+                    const room = areas.find((a) => a.slug === slug);
+                    // חדר בשרי/חלבי: המנה מקבלת את האגף שלו (אלא אם היא פרווה)
+                    setForm((f) => ({
+                      ...f,
+                      area_slug: slug,
+                      kashrut: room?.kashrut && f.kashrut !== 'parve' ? room.kashrut : f.kashrut,
+                    }));
+                  }}
+                >
                   <option value="">בלי חדר מסוים</option>
                   {areas.map((a) => (
                     <option key={a.slug} value={a.slug}>
                       {a.name_he}
+                      {a.kashrut ? ` (${a.kashrut === 'meat' ? 'בשרי' : 'חלבי'})` : ''}
                     </option>
                   ))}
+                </select>
+              </label>
+              <label className="field">
+                בשרי / חלבי / פרווה
+                <select value={form.kashrut} onChange={set('kashrut')} required>
+                  <option value="">בחרו…</option>
+                  <option value="meat">בשרי</option>
+                  <option value="dairy">חלבי</option>
+                  <option value="parve">פרווה</option>
                 </select>
               </label>
               <label className="field">

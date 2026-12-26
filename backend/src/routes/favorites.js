@@ -30,7 +30,7 @@ router.get('/', async (req, res, next) => {
   try {
     const { rows } = await pool.query(
       `SELECT r.id, r.title, r.description, r.category, r.image_url, r.yield_text, r.prep_minutes,
-              r.is_chef_selection, r.area_slug,
+              r.is_chef_selection, r.area_slug, r.kashrut,
               COALESCE(rt.rating_avg, 0) AS rating_avg, COALESCE(rt.rating_count, 0) AS rating_count
        FROM favorites f JOIN recipes r ON r.id = f.recipe_id
        LEFT JOIN (SELECT recipe_id, ROUND(AVG(stars)::numeric, 1)::float8 AS rating_avg, COUNT(*)::int AS rating_count

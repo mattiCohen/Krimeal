@@ -6,7 +6,7 @@ const { validateRecipe } = require('../validate');
 const router = express.Router();
 
 const LIST_COLUMNS = `r.id, r.title, r.description, r.category, r.image_url, r.yield_text, r.prep_minutes,
-  r.is_chef_selection, r.area_slug, COALESCE(rt.rating_avg, 0) AS rating_avg, COALESCE(rt.rating_count, 0) AS rating_count`;
+  r.is_chef_selection, r.area_slug, r.kashrut, COALESCE(rt.rating_avg, 0) AS rating_avg, COALESCE(rt.rating_count, 0) AS rating_count`;
 
 // ממוצע הכוכבים של כל מנה
 const RATINGS_JOIN = `LEFT JOIN (SELECT recipe_id, ROUND(AVG(stars)::numeric, 1)::float8 AS rating_avg, COUNT(*)::int AS rating_count
@@ -16,6 +16,19 @@ const RATINGS_JOIN = `LEFT JOIN (SELECT recipe_id, ROUND(AVG(stars)::numeric, 1)
 const ENSURE_CATEGORY = `INSERT INTO categories (name, sort_order)
   VALUES ($1, (SELECT COALESCE(MAX(sort_order), 0) + 10 FROM categories))
   ON CONFLICT (name) DO NOTHING`;
+
+const KASHRUT_HE = { meat: 'בשרי', dairy: 'חלבי' };
+
+// מנה בשרית לא נכנסת לאגף חלבי, ולהפך. פרווה מתאימה לכל מקום
+async function checkRoomKashrut(value) {
+  if (!value.area_slug || value.kashrut === 'parve') return null;
+  const { rows } = await pool.query('SELECT name_he, kashrut FROM areas WHERE slug = $1', [value.area_slug]);
+  const area = rows[0];
+  if (area && area.kashrut && area.kashrut !== value.kashrut) {
+    return `${area.name_he} הוא אגף ${KASHRUT_HE[area.kashrut]}. אפשר להגיש שם רק מנה ${KASHRUT_HE[area.kashrut]}ת או פרווה`;
+  }
+  return null;
+}
 
 function parseId(raw) {
   const id = Number(raw);
@@ -51,13 +64,40 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+// GET /api/recipes/:id/pairings → מנות שהולכות טוב עם המנה הזו:
+// מאותו אגף (בשרי עם בשרי ופרווה, חלבי עם חלבי ופרווה) ומקטגוריה אחרת.
+// קודם מנות מאותו חדר וספיישל השף, ושאר הסדר מתחלף כל יום
+router.get('/:id/pairings', async (req, res, next) => {
+  const id = parseId(req.params.id);
+  if (!id) return res.status(400).json({ error: 'מזהה לא תקין' });
+  try {
+    const base = await pool.query('SELECT category, kashrut, area_slug FROM recipes WHERE id = $1', [id]);
+    const me = base.rows[0];
+    if (!me) return res.status(404).json({ error: 'המנה לא נמצאה' });
+    // פרווה הולכת עם הכול. מנה שעוד לא סומנה – רק עם פרווה
+    const allowed = { meat: ['meat', 'parve'], dairy: ['dairy', 'parve'], parve: ['meat', 'dairy', 'parve'] }[me.kashrut] || ['parve'];
+    const { rows } = await pool.query(
+      `SELECT ${LIST_COLUMNS}
+       FROM recipes r ${RATINGS_JOIN}
+       WHERE r.id <> $1 AND r.category <> $2 AND r.kashrut = ANY($3)
+       ORDER BY (r.area_slug IS NOT DISTINCT FROM $4) DESC, r.is_chef_selection DESC,
+                md5(r.id::text || current_date::text)
+       LIMIT 12`,
+      [id, me.category, allowed, me.area_slug],
+    );
+    return res.json(rows);
+  } catch (err) {
+    return next(err);
+  }
+});
+
 // GET /api/recipes/:id
 router.get('/:id', async (req, res, next) => {
   const id = parseId(req.params.id);
   if (!id) return res.status(400).json({ error: 'מזהה לא תקין' });
   try {
     const { rows } = await pool.query(
-      `SELECT r.*, a.name_he AS area_name_he, a.name_en AS area_name_en, c.id AS category_id
+      `SELECT r.*, a.name_he AS area_name_he, a.name_en AS area_name_en, a.kashrut AS area_kashrut, c.id AS category_id
        FROM recipes r
        LEFT JOIN areas a ON a.slug = r.area_slug
        LEFT JOIN categories c ON c.name = r.category
@@ -76,13 +116,15 @@ router.post('/', requireAdmin, async (req, res, next) => {
   const { value, error } = validateRecipe(req.body);
   if (error) return res.status(400).json({ error });
   try {
+    const roomError = await checkRoomKashrut(value);
+    if (roomError) return res.status(400).json({ error: roomError });
     await pool.query(ENSURE_CATEGORY, [value.category]);
     const { rows } = await pool.query(
       `INSERT INTO recipes (title, description, category, image_url, yield_text, prep_minutes, ingredients, steps,
-                            is_chef_selection, area_slug)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+                            is_chef_selection, area_slug, kashrut)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
       [value.title, value.description, value.category, value.image_url, value.yield_text,
-        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug],
+        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut],
     );
     res.status(201).json(rows[0]);
   } catch (err) {
@@ -97,13 +139,15 @@ router.put('/:id', requireAdmin, async (req, res, next) => {
   const { value, error } = validateRecipe(req.body);
   if (error) return res.status(400).json({ error });
   try {
+    const roomError = await checkRoomKashrut(value);
+    if (roomError) return res.status(400).json({ error: roomError });
     await pool.query(ENSURE_CATEGORY, [value.category]);
     const { rows } = await pool.query(
       `UPDATE recipes SET title=$1, description=$2, category=$3, image_url=$4, yield_text=$5,
-              prep_minutes=$6, ingredients=$7, steps=$8, is_chef_selection=$9, area_slug=$10
-       WHERE id=$11 RETURNING *`,
+              prep_minutes=$6, ingredients=$7, steps=$8, is_chef_selection=$9, area_slug=$10, kashrut=$11
+       WHERE id=$12 RETURNING *`,
       [value.title, value.description, value.category, value.image_url, value.yield_text,
-        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, id],
+        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut, id],
     );
     if (!rows[0]) return res.status(404).json({ error: 'המנה לא נמצאה' });
     res.json(rows[0]);

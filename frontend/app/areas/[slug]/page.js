@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import RecipeCard from '@/components/RecipeCard';
+import { KASHRUT } from '@/lib/kashrut';
 import { getArea, getAreas, getRecipes, imageSrc } from '@/lib/api';
 import { inRoom, toRoom } from '@/lib/text';
 
@@ -38,6 +39,9 @@ export default async function AreaPage({ params }) {
           </Link>
           <p className="eyebrow latin">{area.name_en.toUpperCase()}</p>
           <h1>{area.name_he}</h1>
+          {KASHRUT[area.kashrut]?.wing ? (
+            <span className={`kosher kosher-${area.kashrut} wing-badge`}>{KASHRUT[area.kashrut].wing}</span>
+          ) : null}
           {area.description ? <p className="area-hero-sub">{area.description}</p> : null}
         </div>
       </section>

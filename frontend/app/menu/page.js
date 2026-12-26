@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getCategories, getRecipes, imageSrc } from '@/lib/api';
 import HeartButton from '@/components/HeartButton';
+import KashrutBadge from '@/components/KashrutBadge';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'התפריט · KRIMEAL' };
@@ -14,6 +15,7 @@ function MenuItem({ recipe }) {
         <span className="menu-item-text">
           <span className="menu-item-name">
             {recipe.title}
+            <KashrutBadge value={recipe.kashrut} />
             {recipe.is_chef_selection ? <span className="chef-mark">ספיישל השף</span> : null}
           </span>
           {recipe.description ? <span className="menu-item-desc">{recipe.description}</span> : null}

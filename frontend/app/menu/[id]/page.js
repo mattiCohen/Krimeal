@@ -5,6 +5,8 @@ import { inRoom, toSections } from '@/lib/text';
 import HeartButton from '@/components/HeartButton';
 import Comments from '@/components/Comments';
 import StarRating from '@/components/StarRating';
+import KashrutBadge from '@/components/KashrutBadge';
+import Pairings from '@/components/Pairings';
 import BackToMenu from '@/components/BackToMenu';
 
 export const dynamic = 'force-dynamic';
@@ -32,6 +34,7 @@ export default async function RecipePage({ params }) {
           <h1>{recipe.title}</h1>
           {recipe.description ? <p style={{ fontSize: 18 }}>{recipe.description}</p> : null}
           <div className="meta">
+            <KashrutBadge value={recipe.kashrut} className="pill" />
             {recipe.yield_text ? <span className="pill">{recipe.yield_text}</span> : null}
             {recipe.prep_minutes ? <span className="pill">{recipe.prep_minutes} דקות</span> : null}
             {recipe.is_chef_selection ? <span className="pill">ספיישל השף</span> : null}
@@ -80,6 +83,8 @@ export default async function RecipePage({ params }) {
           ))}
         </section>
       </div>
+
+      <Pairings recipeId={recipe.id} />
 
       <Comments recipeId={recipe.id} />
     </article>

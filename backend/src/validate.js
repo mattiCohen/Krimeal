@@ -37,6 +37,9 @@ function validateRecipe(body) {
   const areaSlug = typeof body.area_slug === 'string' && body.area_slug.trim() ? body.area_slug.trim() : null;
   if (areaSlug && !AREA_SLUG.test(areaSlug)) return { error: 'החדר שנבחר לא תקין' };
 
+  const kashrut = ['meat', 'dairy', 'parve'].includes(body.kashrut) ? body.kashrut : null;
+  if (!kashrut) return { error: 'בחרו אם המנה בשרית, חלבית או פרווה' };
+
   return {
     value: {
       title,
@@ -49,6 +52,7 @@ function validateRecipe(body) {
       steps,
       is_chef_selection: Boolean(body.is_chef_selection),
       area_slug: areaSlug,
+      kashrut,
     },
   };
 }

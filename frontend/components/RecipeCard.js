@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { imageSrc } from '@/lib/api';
 import HeartButton from './HeartButton';
 import { Stars } from './StarRating';
+import KashrutBadge from './KashrutBadge';
 
 export default function RecipeCard({ recipe }) {
   return (
@@ -11,6 +12,7 @@ export default function RecipeCard({ recipe }) {
         <img src={imageSrc(recipe.image_url)} alt={recipe.title} className="recipe-card-img" loading="lazy" />
         <span className="recipe-card-title">{recipe.title}</span>
         <span className="card-rating">
+          <KashrutBadge value={recipe.kashrut} />
           {recipe.rating_count ? (
             <>
               <Stars value={Number(recipe.rating_avg)} size={14} />
