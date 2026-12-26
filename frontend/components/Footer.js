@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="site-footer">
       <Wordmark className="wordmark-xs" />
       <span className="latin slogan-sm">Moti. Mati. Meal.</span>
-      <span className="muted">הכתובת: תלמוד בבלי 38</span>
+      <span className="muted">הכתובת: תלמוד בבלי 38, בית שמש</span>
       <Link href="/privacy" className="footer-admin">
         מדיניות פרטיות
       </Link>

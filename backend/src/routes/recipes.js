@@ -6,7 +6,11 @@ const { validateRecipe } = require('../validate');
 const router = express.Router();
 
 const LIST_COLUMNS = `r.id, r.title, r.description, r.category, r.image_url, r.yield_text, r.prep_minutes,
-  r.is_chef_selection, r.area_slug`;
+  r.is_chef_selection, r.area_slug, COALESCE(rt.rating_avg, 0) AS rating_avg, COALESCE(rt.rating_count, 0) AS rating_count`;
+
+// ממוצע הכוכבים של כל מנה
+const RATINGS_JOIN = `LEFT JOIN (SELECT recipe_id, ROUND(AVG(stars)::numeric, 1)::float8 AS rating_avg, COUNT(*)::int AS rating_count
+                                 FROM ratings GROUP BY recipe_id) rt ON rt.recipe_id = r.id`;
 
 // מוודא שהקטגוריה של המנה קיימת גם בטבלת הקטגוריות
 const ENSURE_CATEGORY = `INSERT INTO categories (name, sort_order)
@@ -37,6 +41,7 @@ router.get('/', async (req, res, next) => {
     }
     const sql = `SELECT ${LIST_COLUMNS}, COALESCE(c.sort_order, 100000) AS category_order
                  FROM recipes r LEFT JOIN categories c ON c.name = r.category
+                 ${RATINGS_JOIN}
                  ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
                  ORDER BY category_order, r.category, r.title`;
     const { rows } = await pool.query(sql, params);

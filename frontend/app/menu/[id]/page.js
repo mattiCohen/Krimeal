@@ -4,6 +4,7 @@ import { getRecipe, imageSrc } from '@/lib/api';
 import { inRoom, toSections } from '@/lib/text';
 import HeartButton from '@/components/HeartButton';
 import Comments from '@/components/Comments';
+import StarRating from '@/components/StarRating';
 import BackToMenu from '@/components/BackToMenu';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +41,7 @@ export default async function RecipePage({ params }) {
               </Link>
             ) : null}
           </div>
+          <StarRating recipeId={recipe.id} />
           <div>
             <HeartButton recipeId={recipe.id} title={recipe.title} withLabel />
           </div>

@@ -66,7 +66,7 @@ function CommentBody({ c, canDelete, onDelete }) {
     <>
       <div className="comment-head">
         <span className="comment-author">{c.author}</span>
-        {c.is_chef ? <span className="chef-badge">השף</span> : null}
+        {c.is_chef ? <span className="chef-badge">השפים · בעלי המסעדה</span> : null}
         <span className="comment-date">{when(c.created_at)}</span>
         {canDelete ? (
           <button type="button" className="comment-delete" onClick={onDelete}>
@@ -148,7 +148,11 @@ export default function Comments({ recipeId }) {
       </h2>
 
       {user ? (
-        <CommentForm placeholder="איך יצא לכם? מה אהבתם?" submitLabel="שליחת תגובה" onSubmit={(b) => send(b)} />
+        <CommentForm
+          placeholder={isAdmin ? 'כתבו לאורחים (יופיע עם התגית "השפים · בעלי המסעדה")' : 'איך יצא לכם? מה אהבתם?'}
+          submitLabel="שליחת תגובה"
+          onSubmit={(b) => send(b)}
+        />
       ) : (
         <p className="comments-guest">
           <Link href={`/login?next=${encodeURIComponent(pathname || '/')}`}>התחברו</Link> כדי להגיב על המנה.
@@ -164,7 +168,7 @@ export default function Comments({ recipeId }) {
       ) : (
         <ul className="comment-list">
           {comments.map((c) => (
-            <li key={c.id} className="comment">
+            <li key={c.id} className={c.is_chef ? 'comment by-chef' : 'comment'}>
               <CommentBody c={c} canDelete={canDelete(c)} onDelete={() => remove(c.id)} />
 
               {c.replies.length ? (

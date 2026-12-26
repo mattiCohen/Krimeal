@@ -283,3 +283,16 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .comment-delete, .comment-reply-btn { font: inherit; background: none; border: 0; padding: 4px 0; cursor: pointer; color: var(--steel); text-decoration: underline; text-underline-offset: 3px; }
 .comment-delete { font-size: 13px; margin-inline-start: auto; }
 .comment-reply-btn { align-self: flex-start; font-size: 15px; }
+
+/* ---------- כוכבים ---------- */
+.stars { display: inline-flex; gap: 2px; color: #c8963e; }
+.card-rating { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--slate); padding: 0 6px; min-height: 18px; }
+.rating { display: flex; flex-direction: column; gap: 8px; }
+.rating-summary { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.rating-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; }
+.rating-buttons { display: inline-flex; }
+.star-btn { background: none; border: 0; padding: 4px; cursor: pointer; color: #b9a07a; display: inline-flex; min-width: 36px; min-height: 36px; align-items: center; justify-content: center; }
+.star-btn.is-on { color: #c8963e; }
+.star-btn:hover { transform: scale(1.1); }
+.comment.by-chef { border-color: var(--ink); }
+.chef-badge { white-space: nowrap; }
