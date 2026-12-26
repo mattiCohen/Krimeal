@@ -39,7 +39,12 @@ async function checkPairings(value, selfId) {
   const clash = rows.find(
     (r) => (value.kashrut === 'meat' && r.kashrut === 'dairy') || (value.kashrut === 'dairy' && r.kashrut === 'meat'),
   );
-  return clash ? `"${clash.title}" ${KASHRUT_HE[clash.kashrut]}ת, ולא מתאימה למנה ${KASHRUT_HE[value.kashrut]}ת` : null;
+  if (clash) return `"${clash.title}" ${KASHRUT_HE[clash.kashrut]}ת, ולא מתאימה למנה ${KASHRUT_HE[value.kashrut]}ת`;
+  // גם למנה פרווה: לא מערבבים בשרי וחלבי באותה רשימה
+  if (rows.some((r) => r.kashrut === 'meat') && rows.some((r) => r.kashrut === 'dairy')) {
+    return 'אי אפשר לבחור באותה רשימה גם מנות בשריות וגם חלביות';
+  }
+  return null;
 }
 
 async function savePairings(recipeId, ids) {

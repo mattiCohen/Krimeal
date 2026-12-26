@@ -8,13 +8,17 @@ import KashrutBadge from './KashrutBadge';
 export default function PairingPicker({ recipes, selfId, kashrut, value, onChange }) {
   const [query, setQuery] = useState('');
 
-  const fits = (r) =>
-    r.id !== selfId &&
-    !(kashrut === 'meat' && r.kashrut === 'dairy') &&
-    !(kashrut === 'dairy' && r.kashrut === 'meat');
-
   const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
   const chosen = value.map((id) => byId.get(id)).filter(Boolean);
+
+  // מנה פרווה: ברגע שנבחרה מנה חלבית, לא מציעים בשריות (ולהפך)
+  const side =
+    kashrut === 'meat' || kashrut === 'dairy'
+      ? kashrut
+      : chosen.find((r) => r.kashrut === 'meat' || r.kashrut === 'dairy')?.kashrut;
+
+  const fits = (r) =>
+    r.id !== selfId && !(side === 'meat' && r.kashrut === 'dairy') && !(side === 'dairy' && r.kashrut === 'meat');
   const options = recipes
     .filter((r) => fits(r) && !value.includes(r.id))
     .filter((r) => !query.trim() || r.title.includes(query.trim()) || r.category.includes(query.trim()));
@@ -24,7 +28,7 @@ export default function PairingPicker({ recipes, selfId, kashrut, value, onChang
       <legend>הולך טוב עם</legend>
       <p className="muted hint">
         {chosen.length
-          ? 'אלה המנות שיוצגו בדף המנה, בסדר הזה.'
+          ? `אלה המנות שיוצגו בדף המנה, בסדר הזה.${kashrut === 'parve' && side ? ` מוצגות רק מנות ${side === 'meat' ? 'בשריות' : 'חלביות'} ופרווה.` : ''}`
           : 'לא נבחרו מנות, אז האתר בוחר אוטומטית: מאותו אגף ומקטגוריה אחרת.'}
       </p>
 
