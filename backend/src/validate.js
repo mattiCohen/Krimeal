@@ -40,6 +40,14 @@ function validateRecipe(body) {
   const kashrut = ['meat', 'dairy', 'parve'].includes(body.kashrut) ? body.kashrut : null;
   if (!kashrut) return { error: 'בחרו אם המנה בשרית, חלבית או פרווה' };
 
+  // "הולך טוב עם" ידני: רשימת מזהי מנות (ריקה = אוטומטי)
+  let pairingIds = [];
+  if (body.pairing_ids !== undefined) {
+    if (!Array.isArray(body.pairing_ids) || body.pairing_ids.length > 24) return { error: 'רשימת "הולך טוב עם" לא תקינה' };
+    pairingIds = [...new Set(body.pairing_ids.map(Number))];
+    if (pairingIds.some((n) => !Number.isInteger(n) || n <= 0)) return { error: 'רשימת "הולך טוב עם" לא תקינה' };
+  }
+
   return {
     value: {
       title,
@@ -53,6 +61,7 @@ function validateRecipe(body) {
       is_chef_selection: Boolean(body.is_chef_selection),
       area_slug: areaSlug,
       kashrut,
+      pairing_ids: pairingIds,
     },
   };
 }

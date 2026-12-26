@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { API_URL, imageSrc } from '@/lib/api';
 import { enhancePhoto, shrinkPhoto } from '@/lib/enhance';
 import { useAuth } from '@/components/AuthProvider';
+import PairingPicker from '@/components/PairingPicker';
 
 const EMPTY = {
   title: '',
@@ -17,6 +18,7 @@ const EMPTY = {
   ingredients: '',
   steps: '',
   is_chef_selection: false,
+  pairing_ids: [],
 };
 
 const lines = (text) => text.split('\n').map((s) => s.trim()).filter(Boolean);
@@ -191,6 +193,7 @@ export default function AdminPage() {
         ingredients: r.ingredients.join('\n'),
         steps: r.steps.join('\n'),
         is_chef_selection: r.is_chef_selection,
+        pairing_ids: r.pairing_ids || [],
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -388,6 +391,13 @@ export default function AdminPage() {
                 <img src={imageSrc(form.image_url)} alt="" className="thumb" style={{ width: 96, height: 96 }} />
               ) : null}
             </div>
+            <PairingPicker
+              recipes={recipes}
+              selfId={editingId}
+              kashrut={form.kashrut}
+              value={form.pairing_ids}
+              onChange={(ids) => setForm((f) => ({ ...f, pairing_ids: ids }))}
+            />
             <label className="check">
               <input type="checkbox" checked={form.is_chef_selection} onChange={set('is_chef_selection')} />
               <span>ספיישל השף: המנה תופיע ראשונה בתפריט ובעמוד ספיישל השף</span>

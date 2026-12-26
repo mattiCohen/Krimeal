@@ -21,10 +21,12 @@ export default function Pairings({ recipeId }) {
 
   if (!items || items.length === 0) return null;
 
-  // כשיש מעט מנות לא מזיזים, רק מציגים
-  const moving = items.length >= 4;
-  const loop = moving ? [...items, ...items] : items;
-  const seconds = Math.max(20, items.length * 5);
+  // כשיש מעט מנות הן חוזרות על עצמן, כדי שהשורה תמיד תהיה מלאה ותזוז
+  const base = [];
+  while (base.length < 8) base.push(...items);
+  const loop = [...base, ...base];
+  const moving = true;
+  const seconds = Math.max(20, base.length * 5);
 
   return (
     <section className="pairings" aria-labelledby="pairings-title">

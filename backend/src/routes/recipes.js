@@ -30,6 +30,39 @@ async function checkRoomKashrut(value) {
   return null;
 }
 
+// אי אפשר להציע מנה בשרית לצד חלבית ולהפך
+async function checkPairings(value, selfId) {
+  if (!value.pairing_ids.length) return null;
+  const { rows } = await pool.query('SELECT id, title, kashrut FROM recipes WHERE id = ANY($1)', [value.pairing_ids]);
+  if (rows.length !== value.pairing_ids.length) return 'אחת המנות שנבחרו ל"הולך טוב עם" כבר לא קיימת';
+  if (selfId && value.pairing_ids.includes(selfId)) return 'מנה לא יכולה ללכת עם עצמה';
+  const clash = rows.find(
+    (r) => (value.kashrut === 'meat' && r.kashrut === 'dairy') || (value.kashrut === 'dairy' && r.kashrut === 'meat'),
+  );
+  return clash ? `"${clash.title}" ${KASHRUT_HE[clash.kashrut]}ת, ולא מתאימה למנה ${KASHRUT_HE[value.kashrut]}ת` : null;
+}
+
+async function savePairings(recipeId, ids) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM recipe_pairings WHERE recipe_id = $1', [recipeId]);
+    for (const [i, pairedId] of ids.entries()) {
+      await client.query('INSERT INTO recipe_pairings (recipe_id, paired_id, sort_order) VALUES ($1, $2, $3)', [
+        recipeId,
+        pairedId,
+        i,
+      ]);
+    }
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 function parseId(raw) {
   const id = Number(raw);
   return Number.isInteger(id) && id > 0 ? id : null;
@@ -74,6 +107,17 @@ router.get('/:id/pairings', async (req, res, next) => {
     const base = await pool.query('SELECT category, kashrut, area_slug FROM recipes WHERE id = $1', [id]);
     const me = base.rows[0];
     if (!me) return res.status(404).json({ error: 'המנה לא נמצאה' });
+
+    // נבחר ידנית בניהול? מציגים בדיוק את זה, בסדר שנבחר
+    const manual = await pool.query(
+      `SELECT ${LIST_COLUMNS}
+       FROM recipe_pairings p JOIN recipes r ON r.id = p.paired_id ${RATINGS_JOIN}
+       WHERE p.recipe_id = $1
+       ORDER BY p.sort_order`,
+      [id],
+    );
+    if (manual.rows.length) return res.json(manual.rows);
+
     // פרווה הולכת עם הכול. מנה שעוד לא סומנה – רק עם פרווה
     const allowed = { meat: ['meat', 'parve'], dairy: ['dairy', 'parve'], parve: ['meat', 'dairy', 'parve'] }[me.kashrut] || ['parve'];
     const { rows } = await pool.query(
@@ -105,7 +149,8 @@ router.get('/:id', async (req, res, next) => {
       [id],
     );
     if (!rows[0]) return res.status(404).json({ error: 'המנה לא נמצאה' });
-    res.json(rows[0]);
+    const pairs = await pool.query('SELECT paired_id FROM recipe_pairings WHERE recipe_id = $1 ORDER BY sort_order', [id]);
+    res.json({ ...rows[0], pairing_ids: pairs.rows.map((p) => p.paired_id) });
   } catch (err) {
     next(err);
   }
@@ -116,7 +161,7 @@ router.post('/', requireAdmin, async (req, res, next) => {
   const { value, error } = validateRecipe(req.body);
   if (error) return res.status(400).json({ error });
   try {
-    const roomError = await checkRoomKashrut(value);
+    const roomError = (await checkRoomKashrut(value)) || (await checkPairings(value, null));
     if (roomError) return res.status(400).json({ error: roomError });
     await pool.query(ENSURE_CATEGORY, [value.category]);
     const { rows } = await pool.query(
@@ -126,6 +171,7 @@ router.post('/', requireAdmin, async (req, res, next) => {
       [value.title, value.description, value.category, value.image_url, value.yield_text,
         value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut],
     );
+    await savePairings(rows[0].id, value.pairing_ids);
     res.status(201).json(rows[0]);
   } catch (err) {
     next(err);
@@ -139,7 +185,7 @@ router.put('/:id', requireAdmin, async (req, res, next) => {
   const { value, error } = validateRecipe(req.body);
   if (error) return res.status(400).json({ error });
   try {
-    const roomError = await checkRoomKashrut(value);
+    const roomError = (await checkRoomKashrut(value)) || (await checkPairings(value, id));
     if (roomError) return res.status(400).json({ error: roomError });
     await pool.query(ENSURE_CATEGORY, [value.category]);
     const { rows } = await pool.query(
@@ -150,6 +196,7 @@ router.put('/:id', requireAdmin, async (req, res, next) => {
         value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut, id],
     );
     if (!rows[0]) return res.status(404).json({ error: 'המנה לא נמצאה' });
+    await savePairings(id, value.pairing_ids);
     res.json(rows[0]);
   } catch (err) {
     next(err);

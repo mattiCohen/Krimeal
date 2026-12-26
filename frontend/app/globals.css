@@ -326,3 +326,18 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
   .is-moving .pairings-track { animation: none; }
   .pairings-viewport.is-moving { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
 }
+
+/* ---------- בחירת "הולך טוב עם" בניהול ---------- */
+.pairing-picker { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.pairing-picker legend { font-weight: 500; padding: 0 6px; }
+.picked, .picker-options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.picked li { display: flex; align-items: center; gap: 10px; background: var(--cream); border-radius: 10px; padding: 6px 10px; }
+.picked img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; }
+.picked-actions { margin-inline-start: auto; display: flex; gap: 4px; }
+.mini-btn { font: inherit; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--white); cursor: pointer; }
+.mini-btn:disabled { opacity: 0.35; cursor: default; }
+.picker-search { font: inherit; padding: 10px 12px; border: 1px solid #b7c8d6; border-radius: 10px; background: var(--cream); }
+.picker-options { max-height: 220px; overflow-y: auto; }
+.picker-options button { font: inherit; width: 100%; display: flex; align-items: center; gap: 10px; text-align: right; background: none; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; color: var(--ink); }
+.picker-options button:hover { background: var(--cream); }
+.alert-inline { font-size: 12px; color: #9b3b3b; }
