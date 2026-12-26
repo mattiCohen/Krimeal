@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { API_URL, imageSrc } from '@/lib/api';
 import { enhancePhoto, shrinkPhoto } from '@/lib/enhance';
+import { useAuth } from '@/components/AuthProvider';
 
 const EMPTY = {
   title: '',
@@ -25,8 +26,7 @@ const TABS = [
 ];
 
 export default function AdminPage() {
-  const [token, setToken] = useState('');
-  const [tokenInput, setTokenInput] = useState('');
+  const { ready, token, user, isAdmin, logout } = useAuth();
   const [tab, setTab] = useState('recipes');
   const [recipes, setRecipes] = useState([]);
   const [areas, setAreas] = useState([]);
@@ -64,23 +64,6 @@ export default function AdminPage() {
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('');
 
-  // בודק מול השרת שהסיסמה נכונה, לפני שנכנסים
-  async function checkToken(candidate) {
-    const res = await fetch(`${API_URL}/api/auth/check`, { headers: { Authorization: `Bearer ${candidate}` } });
-    return res.ok;
-  }
-
-  useEffect(() => {
-    const saved = sessionStorage.getItem('krimeal-admin-token');
-    if (!saved) return;
-    checkToken(saved)
-      .then((ok) => {
-        if (ok) setToken(saved);
-        else sessionStorage.removeItem('krimeal-admin-token');
-      })
-      .catch((err) => console.error('[KRIMEAL] אין חיבור לשרת', err));
-  }, []);
-
   const api = useCallback(
     async (path, options = {}) => {
       const method = options.method || 'GET';
@@ -102,16 +85,16 @@ export default function AdminPage() {
         console.error(`[KRIMEAL] ${method} ${path} → ${res.status} ${res.statusText}`);
       }
       if (res.status === 401) {
-        sessionStorage.removeItem('krimeal-admin-token');
-        setToken('');
-        throw new Error('סיסמת הניהול שגויה');
+        logout();
+        throw new Error('ההתחברות פגה. התחברו שוב');
       }
+      if (res.status === 403) throw new Error('אין לחשבון הזה הרשאת ניהול');
       if (res.status === 204) return null;
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'שגיאה');
       return data;
     },
-    [token],
+    [token, logout],
   );
 
   const load = useCallback(async () => {
@@ -122,12 +105,12 @@ export default function AdminPage() {
   }, [api]);
 
   useEffect(() => {
-    if (token)
+    if (isAdmin)
       load().catch((e) => {
         console.error('[KRIMEAL]', e);
         setMessage({ type: 'error', text: e.message });
       });
-  }, [token, load]);
+  }, [isAdmin, load]);
 
   // הרצת פעולה עם הודעת הצלחה או שגיאה
   async function run(action, okText) {
@@ -236,38 +219,24 @@ export default function AdminPage() {
     }, 'המנה נמחקה');
   }
 
-  if (!token) {
+  if (!ready) return null;
+
+  if (!user || !isAdmin) {
     return (
       <div className="admin">
-        <form
-          className="panel"
-          style={{ maxWidth: 420, margin: '0 auto', width: '100%' }}
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setMessage(null);
-            try {
-              if (await checkToken(tokenInput)) {
-                sessionStorage.setItem('krimeal-admin-token', tokenInput);
-                setToken(tokenInput);
-              } else {
-                setMessage({ type: 'error', text: 'הסיסמה לא נכונה. היא נמצאת בשורה ADMIN_TOKEN בקובץ .env' });
-              }
-            } catch (err) {
-              console.error(`[KRIMEAL] ${API_URL}/api/auth/check: אין חיבור לשרת`, err);
-              setMessage({ type: 'error', text: `אין חיבור לשרת (${API_URL}). בדקו ש-Docker פועל` });
-            }
-          }}
-        >
-          <h1 style={{ fontSize: 28 }}>כניסה לניהול</h1>
-          <label className="field">
-            סיסמת ניהול
-            <input type="password" value={tokenInput} onChange={(e) => setTokenInput(e.target.value)} required />
-          </label>
-          {message ? <p className="alert">{message.text}</p> : null}
-          <button type="submit" className="btn btn-primary">
-            כניסה
-          </button>
-        </form>
+        <div className="panel" style={{ maxWidth: 440, margin: '0 auto', width: '100%', textAlign: 'center' }}>
+          <h1 style={{ fontSize: 28 }}>ניהול המסעדה</h1>
+          {user ? (
+            <p>החשבון {user.email} לא מוגדר כשף של המסעדה.</p>
+          ) : (
+            <>
+              <p>הכניסה לניהול מיועדת למטי ולמוטי בלבד.</p>
+              <a href="/login?next=/admin" className="btn btn-primary">
+                התחברות
+              </a>
+            </>
+          )}
+        </div>
       </div>
     );
   }
@@ -285,11 +254,7 @@ export default function AdminPage() {
           <button
             type="button"
             className="btn"
-            onClick={() => {
-              sessionStorage.removeItem('krimeal-admin-token');
-              setToken('');
-              setTokenInput('');
-            }}
+            onClick={logout}
           >
             יציאה
           </button>

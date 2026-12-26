@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Emblem, Wordmark } from './Logo';
+import UserMenu from './UserMenu';
 
 export default function Header() {
   return (
@@ -14,6 +15,7 @@ export default function Header() {
           <Link href="/menu">התפריט</Link>
           <Link href="/chefs-selection">ספיישל השף</Link>
         </nav>
+        <UserMenu />
       </div>
     </header>
   );

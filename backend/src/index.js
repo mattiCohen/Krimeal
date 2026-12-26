@@ -3,7 +3,8 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { pool } = require('./db');
-const { requireAdmin } = require('./middleware/auth');
+const { loadUser } = require('./middleware/auth');
+const authRouter = require('./routes/auth');
 const { runMigrations } = require('./migrate');
 const recipesRouter = require('./routes/recipes');
 const areasRouter = require('./routes/areas');
@@ -30,6 +31,8 @@ app.use(async (_req, _res, next) => {
   }
 });
 app.use(express.json({ limit: '200kb' }));
+// מזהה את המשתמש המחובר (אם יש) לפי הטוקן
+app.use(loadUser);
 
 app.get('/api/health', async (_req, res) => {
   try {
@@ -40,8 +43,8 @@ app.get('/api/health', async (_req, res) => {
   }
 });
 
-// בדיקת סיסמת הניהול בכניסה למסך הניהול
-app.get('/api/auth/check', requireAdmin, (_req, res) => res.json({ ok: true }));
+// הרשמה, התחברות (כולל גוגל) ופרטי המשתמש
+app.use('/api/auth', authRouter);
 
 app.use('/api/recipes', recipesRouter);
 app.use('/api/areas', areasRouter);

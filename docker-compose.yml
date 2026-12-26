@@ -36,6 +36,9 @@ services:
       DATABASE_URL: postgres://krimeal:${POSTGRES_PASSWORD}@db:5432/krimeal
       DATABASE_SSL: "false"
       ADMIN_TOKEN: ${ADMIN_TOKEN:?חסר ADMIN_TOKEN בקובץ .env}
+      JWT_SECRET: ${JWT_SECRET:?חסר JWT_SECRET בקובץ .env}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:?חסר ADMIN_EMAILS בקובץ .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       FRONTEND_ORIGIN: http://localhost:3002
       STORAGE: local
       UPLOAD_DIR: /app/uploads
@@ -49,6 +52,7 @@ services:
       context: ./frontend
       args:
         NEXT_PUBLIC_API_URL: http://localhost:8081
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     restart: unless-stopped
     depends_on:
       - backend

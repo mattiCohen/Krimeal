@@ -224,3 +224,19 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
   .main-nav { gap: 0 20px; font-size: 16px; }
   .site-header { position: static; }
 }
+
+/* ---------- התחברות ---------- */
+.btn-sm { min-height: 40px; padding: 0 18px; font-size: 15px; }
+.user-menu { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 40px; }
+.user-hello { font-size: 15px; color: var(--slate); }
+.auth-page { max-width: 480px; margin: 0 auto; padding: 56px 24px 88px; }
+.auth-panel { gap: 20px; }
+.auth-title { font-size: 26px; text-align: center; margin: 8px 0 0; }
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+.auth-or { display: flex; align-items: center; gap: 12px; color: var(--slate); font-size: 14px; }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.google-btn { display: flex; justify-content: center; min-height: 44px; }
+.hint { font-size: 13px; font-weight: 400; }
+@media (max-width: 640px) {
+  .user-hello { display: none; }
+}

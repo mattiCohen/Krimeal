@@ -10,6 +10,9 @@ COPY . .
 # הכתובת שבה הדפדפן פונה לשרת. נכנסת לקוד בזמן הבנייה
 ARG NEXT_PUBLIC_API_URL=http://localhost:8081
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# מזהה ההתחברות עם גוגל (לא סודי)
+ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID=
+ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
