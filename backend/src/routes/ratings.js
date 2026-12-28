@@ -17,7 +17,15 @@ async function summary(recipeId, userId) {
     [recipeId, userId || null],
   );
   const r = rows[0];
-  return { avg: r.avg || 0, count: r.count, mine: r.mine || 0 };
+  // מי דירג: גלוי לכולם, האחרון למעלה
+  const raters = await pool.query(
+    `SELECT u.name, t.stars, (u.role = 'admin') AS is_chef
+     FROM ratings t JOIN users u ON u.id = t.user_id
+     WHERE t.recipe_id = $1
+     ORDER BY t.updated_at DESC`,
+    [recipeId],
+  );
+  return { avg: r.avg || 0, count: r.count, mine: r.mine || 0, raters: raters.rows };
 }
 
 // GET /api/recipes/:id/rating → { avg: 4.5, count: 6, mine: 5 }

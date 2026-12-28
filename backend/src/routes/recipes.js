@@ -33,14 +33,24 @@ async function checkRoomKashrut(value) {
 // אי אפשר להציע מנה בשרית לצד חלבית ולהפך
 async function checkPairings(value, selfId) {
   if (!value.pairing_ids.length) return null;
-  const { rows } = await pool.query('SELECT id, title, kashrut FROM recipes WHERE id = ANY($1)', [value.pairing_ids]);
+  const { rows } = await pool.query('SELECT id, title, kashrut, area_slug FROM recipes WHERE id = ANY($1)', [value.pairing_ids]);
   if (rows.length !== value.pairing_ids.length) return 'אחת המנות שנבחרו ל"הולך טוב עם" כבר לא קיימת';
   if (selfId && value.pairing_ids.includes(selfId)) return 'מנה לא יכולה ללכת עם עצמה';
-  const clash = rows.find(
-    (r) => (value.kashrut === 'meat' && r.kashrut === 'dairy') || (value.kashrut === 'dairy' && r.kashrut === 'meat'),
-  );
-  if (clash) return `"${clash.title}" ${KASHRUT_HE[clash.kashrut]}ת, ולא מתאימה למנה ${KASHRUT_HE[value.kashrut]}ת`;
-  // גם למנה פרווה: לא מערבבים בשרי וחלבי באותה רשימה
+
+  // מנה שיש לה חדר: רק מנות מאותו חדר
+  if (value.area_slug) {
+    const other = rows.find((r) => r.area_slug !== value.area_slug);
+    if (other) return `"${other.title}" לא מוגשת באותו חדר. אפשר לבחור רק מנות מאותו חדר`;
+  }
+
+  // מנה פרווה בחדר חלבי נחשבת חלבית (ובחדר בשרי – בשרית)
+  let side = value.kashrut;
+  if (side === 'parve' && value.area_slug) {
+    const area = await pool.query('SELECT kashrut FROM areas WHERE slug = $1', [value.area_slug]);
+    side = area.rows[0]?.kashrut || 'parve';
+  }
+  const clash = rows.find((r) => (side === 'meat' && r.kashrut === 'dairy') || (side === 'dairy' && r.kashrut === 'meat'));
+  if (clash) return `"${clash.title}" ${KASHRUT_HE[clash.kashrut]}ת, ולא מתאימה כאן`;
   if (rows.some((r) => r.kashrut === 'meat') && rows.some((r) => r.kashrut === 'dairy')) {
     return 'אי אפשר לבחור באותה רשימה גם מנות בשריות וגם חלביות';
   }
@@ -109,24 +119,31 @@ router.get('/:id/pairings', async (req, res, next) => {
   const id = parseId(req.params.id);
   if (!id) return res.status(400).json({ error: 'מזהה לא תקין' });
   try {
-    const base = await pool.query('SELECT category, kashrut, area_slug FROM recipes WHERE id = $1', [id]);
+    const base = await pool.query(
+      `SELECT r.category, r.kashrut, r.area_slug, a.kashrut AS area_kashrut
+       FROM recipes r LEFT JOIN areas a ON a.slug = r.area_slug WHERE r.id = $1`,
+      [id],
+    );
     const me = base.rows[0];
     if (!me) return res.status(404).json({ error: 'המנה לא נמצאה' });
 
-    // נבחר ידנית בניהול? מציגים בדיוק את זה, בסדר שנבחר
+    // מנה פרווה בחדר חלבי מתנהגת כחלבית (ובחדר בשרי – כבשרית)
+    const side = me.kashrut === 'parve' && me.area_kashrut ? me.area_kashrut : me.kashrut;
+    const allowed = { meat: ['meat', 'parve'], dairy: ['dairy', 'parve'], parve: ['meat', 'dairy', 'parve'] }[side] || ['parve'];
+    // מנה שיש לה חדר: מציעים רק מנות מאותו חדר
+    const sameRoom = '($3::text IS NULL OR r.area_slug = $3)';
+
+    // 1. נבחר ידנית בניהול? מציגים את זה, בסדר שנבחר
     const manual = await pool.query(
       `SELECT ${LIST_COLUMNS}
        FROM recipe_pairings p JOIN recipes r ON r.id = p.paired_id ${RATINGS_JOIN}
-       WHERE p.recipe_id = $1
+       WHERE p.recipe_id = $1 AND r.kashrut = ANY($2) AND ${sameRoom}
        ORDER BY p.sort_order`,
-      [id],
+      [id, allowed, me.area_slug],
     );
     if (manual.rows.length) return res.json(manual.rows);
 
-    const allowed = { meat: ['meat', 'parve'], dairy: ['dairy', 'parve'], parve: ['meat', 'dairy', 'parve'] }[me.kashrut] || ['parve'];
-
-    // לא נבחר למנה הזו, אבל היא נבחרה ל"הולך טוב עם" של מנה אחרת?
-    // אז מציגים את המנה ההיא ואת שאר המנות שנבחרו איתה
+    // 2. המנה נבחרה ל"הולך טוב עם" של מנה אחרת? מציגים את המנה ההיא ואת שאר המנות שנבחרו איתה
     const group = await pool.query(
       `WITH owners AS (SELECT recipe_id AS id, 0 AS rank FROM recipe_pairings WHERE paired_id = $1),
             siblings AS (SELECT p.paired_id AS id, 1000 + p.sort_order AS rank
@@ -135,28 +152,30 @@ router.get('/:id/pairings', async (req, res, next) => {
             picks AS (SELECT id, MIN(rank) AS rank FROM (SELECT * FROM owners UNION ALL SELECT * FROM siblings) x GROUP BY id)
        SELECT ${LIST_COLUMNS}
        FROM picks JOIN recipes r ON r.id = picks.id ${RATINGS_JOIN}
-       WHERE r.kashrut = ANY($2)
+       WHERE r.kashrut = ANY($2) AND ${sameRoom}
        ORDER BY picks.rank, r.title
        LIMIT 12`,
-      [id, allowed],
+      [id, allowed, me.area_slug],
     );
     if (group.rows.length) {
-      // מנה פרווה בכמה קבוצות: לא מערבבים בשרי וחלבי, נשארים עם הסוג של הראשונה
-      const side = group.rows.find((r) => r.kashrut !== 'parve')?.kashrut;
-      return res.json(group.rows.filter((r) => r.kashrut === 'parve' || r.kashrut === side));
+      // מנה פרווה בלי חדר שנמצאת בכמה קבוצות: לא מערבבים בשרי וחלבי
+      const first = group.rows.find((r) => r.kashrut !== 'parve')?.kashrut;
+      return res.json(group.rows.filter((r) => r.kashrut === 'parve' || r.kashrut === first));
     }
 
-    // אוטומטי: פרווה הולכת עם הכול. מנה שעוד לא סומנה – רק עם פרווה
+    // 3. אוטומטי: מאותו חדר ואגף, מקטגוריה אחרת. ספיישל השף קודם, והסדר מתחלף כל יום
     const { rows } = await pool.query(
       `SELECT ${LIST_COLUMNS}
        FROM recipes r ${RATINGS_JOIN}
-       WHERE r.id <> $1 AND r.category <> $2 AND r.kashrut = ANY($3)
-       ORDER BY (r.area_slug IS NOT DISTINCT FROM $4) DESC, r.is_chef_selection DESC,
-                md5(r.id::text || current_date::text)
+       WHERE r.id <> $1 AND r.kashrut = ANY($2) AND ${sameRoom} AND r.category <> $4
+       ORDER BY r.is_chef_selection DESC, md5(r.id::text || current_date::text)
        LIMIT 12`,
-      [id, me.category, allowed, me.area_slug],
+      [id, allowed, me.area_slug, me.category],
     );
-    return res.json(rows);
+    if (side !== 'parve' || me.area_slug) return res.json(rows);
+    // פרווה בלי חדר: נשארים עם סוג אחד
+    const first = rows.find((r) => r.kashrut !== 'parve')?.kashrut;
+    return res.json(rows.filter((r) => r.kashrut === 'parve' || r.kashrut === first));
   } catch (err) {
     return next(err);
   }

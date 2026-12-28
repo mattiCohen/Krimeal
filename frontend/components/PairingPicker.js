@@ -5,20 +5,25 @@ import { imageSrc } from '@/lib/api';
 import KashrutBadge from './KashrutBadge';
 
 // בניהול: בחירה ידנית של "הולך טוב עם". רק מנות שמתאימות (בשרי/חלבי/פרווה)
-export default function PairingPicker({ recipes, selfId, kashrut, value, onChange }) {
+export default function PairingPicker({ recipes, selfId, kashrut, areaSlug, areaKashrut, areaName, value, onChange }) {
   const [query, setQuery] = useState('');
 
   const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
   const chosen = value.map((id) => byId.get(id)).filter(Boolean);
 
-  // מנה פרווה: ברגע שנבחרה מנה חלבית, לא מציעים בשריות (ולהפך)
+  // מנה פרווה בחדר חלבי נחשבת חלבית (ובחדר בשרי – בשרית).
+  // פרווה בלי חדר: ברגע שנבחרה מנה חלבית, לא מציעים בשריות (ולהפך)
   const side =
     kashrut === 'meat' || kashrut === 'dairy'
       ? kashrut
-      : chosen.find((r) => r.kashrut === 'meat' || r.kashrut === 'dairy')?.kashrut;
+      : areaKashrut || chosen.find((r) => r.kashrut === 'meat' || r.kashrut === 'dairy')?.kashrut;
 
+  // מנה שיש לה חדר: רק מנות מאותו חדר
   const fits = (r) =>
-    r.id !== selfId && !(side === 'meat' && r.kashrut === 'dairy') && !(side === 'dairy' && r.kashrut === 'meat');
+    r.id !== selfId &&
+    (!areaSlug || r.area_slug === areaSlug) &&
+    !(side === 'meat' && r.kashrut === 'dairy') &&
+    !(side === 'dairy' && r.kashrut === 'meat');
   const options = recipes
     .filter((r) => fits(r) && !value.includes(r.id))
     .filter((r) => !query.trim() || r.title.includes(query.trim()) || r.category.includes(query.trim()));
@@ -28,7 +33,7 @@ export default function PairingPicker({ recipes, selfId, kashrut, value, onChang
       <legend>הולך טוב עם</legend>
       <p className="muted hint">
         {chosen.length
-          ? `אלה המנות שיוצגו בדף המנה, בסדר הזה.${kashrut === 'parve' && side ? ` מוצגות רק מנות ${side === 'meat' ? 'בשריות' : 'חלביות'} ופרווה.` : ''}`
+          ? 'אלה המנות שיוצגו בדף המנה, בסדר הזה.'
           : 'לא נבחרו מנות. אם המנה הזו נבחרה ל"הולך טוב עם" של מנה אחרת, יוצגו המנה ההיא והמנות שנבחרו איתה. אחרת האתר בוחר אוטומטית: מאותו אגף ומקטגוריה אחרת.'}
       </p>
 
@@ -40,7 +45,7 @@ export default function PairingPicker({ recipes, selfId, kashrut, value, onChang
               <img src={imageSrc(r.image_url)} alt="" />
               <span>{r.title}</span>
               <KashrutBadge value={r.kashrut} />
-              {!fits(r) ? <span className="alert-inline">לא מתאים לבשרי/חלבי</span> : null}
+              {!fits(r) ? <span className="alert-inline">לא מתאים לחדר או לבשרי/חלבי – כדאי להסיר</span> : null}
               <span className="picked-actions">
                 <button
                   type="button"
@@ -69,6 +74,10 @@ export default function PairingPicker({ recipes, selfId, kashrut, value, onChang
         </ul>
       ) : null}
 
+      <p className="muted hint">
+        {areaSlug ? `מוצגות רק מנות מ${areaName || 'אותו חדר'}` : 'מוצגות מנות מכל החדרים'}
+        {side === 'meat' ? ', בשריות ופרווה.' : side === 'dairy' ? ', חלביות ופרווה.' : '.'}
+      </p>
       <input
         type="search"
         className="picker-search"

@@ -395,6 +395,9 @@ export default function AdminPage() {
               recipes={recipes}
               selfId={editingId}
               kashrut={form.kashrut}
+              areaSlug={form.area_slug}
+              areaKashrut={areas.find((a) => a.slug === form.area_slug)?.kashrut}
+              areaName={areas.find((a) => a.slug === form.area_slug)?.name_he}
               value={form.pairing_ids}
               onChange={(ids) => setForm((f) => ({ ...f, pairing_ids: ids }))}
             />

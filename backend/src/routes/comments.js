@@ -10,8 +10,9 @@ function parseId(raw) {
 }
 
 const SELECT = `SELECT c.id, c.parent_id, c.body, c.created_at, c.user_id,
-                       u.name AS author, (u.role = 'admin') AS is_chef
-                FROM comments c JOIN users u ON u.id = c.user_id`;
+                       u.name AS author, (u.role = 'admin') AS is_chef, rt.stars
+                FROM comments c JOIN users u ON u.id = c.user_id
+                LEFT JOIN ratings rt ON rt.user_id = c.user_id AND rt.recipe_id = c.recipe_id`;
 
 // GET /api/recipes/:id/comments → תגובות, ובתוך כל אחת התשובות של השפים
 router.get('/recipes/:id/comments', async (req, res, next) => {

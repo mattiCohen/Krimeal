@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { API_URL } from '@/lib/api';
 import { useAuth } from './AuthProvider';
+import { Stars } from './StarRating';
 
 const when = (iso) =>
   new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
@@ -67,6 +68,11 @@ function CommentBody({ c, canDelete, onDelete }) {
       <div className="comment-head">
         <span className="comment-author">{c.author}</span>
         {c.is_chef ? <span className="chef-badge">השפים · בעלי המסעדה</span> : null}
+        {c.stars ? (
+          <span className="comment-stars" title={`דירג/ה ${c.stars} כוכבים`}>
+            <Stars value={c.stars} size={13} />
+          </span>
+        ) : null}
         <span className="comment-date">{when(c.created_at)}</span>
         {canDelete ? (
           <button type="button" className="comment-delete" onClick={onDelete}>

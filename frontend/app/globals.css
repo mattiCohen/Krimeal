@@ -341,5 +341,16 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .picker-options button { font: inherit; width: 100%; display: flex; align-items: center; gap: 10px; text-align: right; background: none; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; color: var(--ink); }
 .picker-options button:hover { background: var(--cream); }
 .alert-inline { font-size: 12px; color: #9b3b3b; }
+
 /* רווח בין ההודעה לכפתור כשהרשימה ריקה */
 .empty p { margin: 0 0 24px; }
+
+/* בחירת קובץ: רק הכפתור עצמו, לא כל רוחב המסך */
+.field input[type="file"], input[type="file"] { align-self: flex-start; width: auto; max-width: 100%; cursor: pointer; }
+
+/* ---------- מי דירג ---------- */
+.raters-toggle { font: inherit; font-size: 14px; background: none; border: 0; padding: 4px 0; color: var(--steel); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.raters { list-style: none; margin: 0; padding: 10px 14px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+.raters li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; }
+.rater-name { font-weight: 500; }
+.comment-stars { display: inline-flex; }

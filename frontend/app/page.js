@@ -14,7 +14,10 @@ export default async function HomePage() {
     getRecipes('?chef=true'),
   ]);
   const preview = recipes.slice(0, 3);
-  const chef = chefPicks[0];
+  // כל יום מנה אחרת מספיישל השף (היום מתחלף בחצות לפי שעון ישראל)
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+  const dayNumber = Math.floor(Date.parse(`${today}T00:00:00Z`) / 86400000);
+  const chef = chefPicks.length ? chefPicks[dayNumber % chefPicks.length] : null;
 
   return (
     <>

@@ -34,7 +34,8 @@ export default function StarRating({ recipeId }) {
   const { user, token } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const [data, setData] = useState({ avg: 0, count: 0, mine: 0 });
+  const [data, setData] = useState({ avg: 0, count: 0, mine: 0, raters: [] });
+  const [showRaters, setShowRaters] = useState(false);
   const [hover, setHover] = useState(0);
   const [error, setError] = useState('');
 
@@ -85,7 +86,24 @@ export default function StarRating({ recipeId }) {
             'עוד אין דירוגים'
           )}
         </span>
+        {data.raters?.length ? (
+          <button type="button" className="raters-toggle" aria-expanded={showRaters} onClick={() => setShowRaters((v) => !v)}>
+            {showRaters ? 'הסתרה' : 'מי דירג?'}
+          </button>
+        ) : null}
       </div>
+
+      {showRaters && data.raters?.length ? (
+        <ul className="raters">
+          {data.raters.map((r, i) => (
+            <li key={i}>
+              <span className="rater-name">{r.name}</span>
+              {r.is_chef ? <span className="chef-badge">השפים · בעלי המסעדה</span> : null}
+              <Stars value={r.stars} size={14} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <div className="rating-pick">
         <span className="muted">{data.mine ? 'הדירוג שלכם:' : 'דרגו את המנה:'}</span>
