@@ -39,3 +39,5 @@ export const getRecipe = (id) => getJson(`/api/recipes/${encodeURIComponent(id)}
 export const getAreas = () => getJson('/api/areas', { fallback: [] });
 export const getArea = (slug) => getJson(`/api/areas/${encodeURIComponent(slug)}`);
 export const getCategories = () => getJson('/api/categories', { fallback: [] });
+export const getCollections = () => getJson('/api/collections', { fallback: [] });
+export const getCollection = (id) => getJson(`/api/collections/${encodeURIComponent(id)}`);

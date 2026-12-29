@@ -2,7 +2,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
-const { requireAdmin } = require('../middleware/auth');
+// כל משתמש מחובר יכול להעלות (גם אורחים, לתמונות "הכנתי את זה!" – מוצגות רק אחרי אישור)
+const { requireUser } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -15,8 +16,17 @@ const ALLOWED = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
+  // קובץ שמע לצליל הטיימר (רק השפים)
+  'audio/mpeg': 'mp3',
+  'audio/mp3': 'mp3',
+  'audio/wav': 'wav',
+  'audio/x-wav': 'wav',
+  'audio/ogg': 'ogg',
+  'audio/mp4': 'm4a',
+  'audio/x-m4a': 'm4a',
 };
-const SAFE_NAME = /^recipe-\d+-[a-f0-9]{12}\.(jpg|png|webp)$/;
+const isAudio = (type) => type.startsWith('audio/');
+const SAFE_NAME = /^recipe-\d+-[a-f0-9]{12}\.(jpg|png|webp|mp3|wav|ogg|m4a)$/;
 
 function newName(ext) {
   return `recipe-${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${ext}`;
@@ -24,10 +34,11 @@ function newName(ext) {
 
 // POST /api/uploads/presign  { contentType }
 // מחזיר לאן להעלות את התמונה. בשני המצבים היא עולה דרך השרת שלנו
-router.post('/presign', requireAdmin, (req, res) => {
+router.post('/presign', requireUser, (req, res) => {
   const contentType = String(req.body.contentType || '');
   const ext = ALLOWED[contentType];
   if (!ext) return res.status(400).json({ error: 'אפשר להעלות רק JPG, PNG או WEBP' });
+  if (isAudio(contentType) && req.user.role !== 'admin') return res.status(403).json({ error: 'רק השפים מעלים קובצי שמע' });
   const name = newName(ext);
   return res.json({
     mode: 'local',
@@ -39,7 +50,7 @@ router.post('/presign', requireAdmin, (req, res) => {
 // PUT /api/uploads/local/:name – גוף הבקשה הוא קובץ התמונה עצמו
 router.put(
   '/local/:name',
-  requireAdmin,
+  requireUser,
   // בענן Vercel מגביל בקשה ל-4.5MB. התמונות מוקטנות בדפדפן לפני ההעלאה
   express.raw({ type: Object.keys(ALLOWED), limit: STORAGE === 'blob' ? '4mb' : '10mb' }),
   async (req, res, next) => {
@@ -49,6 +60,7 @@ router.put(
     if (!SAFE_NAME.test(name) || !ext || !name.endsWith(`.${ext}`)) {
       return res.status(400).json({ error: 'קובץ לא תקין' });
     }
+    if (isAudio(contentType) && req.user.role !== 'admin') return res.status(403).json({ error: 'רק השפים מעלים קובצי שמע' });
     if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
       return res.status(400).json({ error: 'הקובץ ריק' });
     }

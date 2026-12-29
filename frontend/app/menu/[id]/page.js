@@ -1,13 +1,17 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getRecipe, imageSrc } from '@/lib/api';
-import { inRoom, toSections } from '@/lib/text';
+import { inRoom } from '@/lib/text';
+import { isNew } from '@/lib/fresh';
 import HeartButton from '@/components/HeartButton';
 import Comments from '@/components/Comments';
 import StarRating from '@/components/StarRating';
 import KashrutBadge from '@/components/KashrutBadge';
 import Pairings from '@/components/Pairings';
 import BackToMenu from '@/components/BackToMenu';
+import RecipeTools from '@/components/RecipeTools';
+import UserPhotos from '@/components/UserPhotos';
+import { ClockIcon } from '@/components/Icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +40,12 @@ export default async function RecipePage({ params }) {
           <div className="meta">
             <KashrutBadge value={recipe.kashrut} className="pill" />
             {recipe.yield_text ? <span className="pill">{recipe.yield_text}</span> : null}
-            {recipe.prep_minutes ? <span className="pill">{recipe.prep_minutes} דקות</span> : null}
+            {recipe.prep_text ? (
+              <span className="pill"><ClockIcon size={16} /> {recipe.prep_text}</span>
+            ) : recipe.prep_minutes ? (
+              <span className="pill"><ClockIcon size={16} /> {recipe.prep_minutes} דקות</span>
+            ) : null}
+            {isNew(recipe.created_at) ? <span className="pill new-pill">חדש בתפריט</span> : null}
             {recipe.is_chef_selection ? <span className="pill">ספיישל השף</span> : null}
             {recipe.area_slug ? (
               <Link href={`/areas/${recipe.area_slug}`} className="pill pill-link">
@@ -51,40 +60,11 @@ export default async function RecipePage({ params }) {
         </div>
       </div>
 
-      <div className="recipe-body">
-        <section className="ingredients" aria-labelledby="ing-title">
-          <h2 id="ing-title">רכיבים</h2>
-          {toSections(recipe.ingredients).map((sec, i) => (
-            <div key={i} className="recipe-group">
-              {sec.title ? <h3 className="recipe-subtitle">{sec.title}</h3> : null}
-              {sec.items.length ? (
-                <ul>
-                  {sec.items.map((item, j) => (
-                    <li key={j}>{item}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          ))}
-        </section>
-        <section className="steps" aria-labelledby="steps-title">
-          <h2 id="steps-title">אופן ההכנה</h2>
-          {toSections(recipe.steps).map((sec, i) => (
-            <div key={i} className="recipe-group">
-              {sec.title ? <h3 className="recipe-subtitle">{sec.title}</h3> : null}
-              {sec.items.length ? (
-                <ol>
-                  {sec.items.map((step, j) => (
-                    <li key={j}>{step}</li>
-                  ))}
-                </ol>
-              ) : null}
-            </div>
-          ))}
-        </section>
-      </div>
+      <RecipeTools recipe={{ id: recipe.id, title: recipe.title, ingredients: recipe.ingredients, steps: recipe.steps }} />
 
       <Pairings recipeId={recipe.id} />
+
+      <UserPhotos recipeId={recipe.id} />
 
       <Comments recipeId={recipe.id} />
     </article>

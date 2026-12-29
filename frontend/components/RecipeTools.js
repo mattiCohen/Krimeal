@@ -1,0 +1,304 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { toSections } from '@/lib/text';
+import { scaleLine } from '@/lib/scale';
+import { addRecipe } from '@/lib/shopping';
+import { findTimers, formatClock } from '@/lib/times';
+import { getTimerSound, startAlarm, stopAlarm } from '@/lib/alarm';
+import { BellIcon, CartIcon, ChefIcon, CheckIcon, ClockIcon, LinkIcon, PrintIcon, ShareIcon } from './Icons';
+
+const FACTORS = [
+  [0.5, 'חצי'],
+  [1, 'רגיל'],
+  [2, 'כפול'],
+  [3, 'פי 3'],
+];
+
+function Timer({ label, minutes }) {
+  const [left, setLeft] = useState(null); // שניות שנשארו, null = לא התחיל
+  const [paused, setPaused] = useState(false);
+  const [ringing, setRinging] = useState(false);
+
+  useEffect(() => {
+    if (left === null || paused || left <= 0) return undefined;
+    const t = setTimeout(() => {
+      const next = left - 1;
+      setLeft(next);
+      if (next === 0) {
+        setRinging(true);
+        getTimerSound().then((sound) => startAlarm(sound));
+      }
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [left, paused]);
+
+  // יוצאים מהעמוד – מפסיקים לצלצל
+  useEffect(() => () => stopAlarm(), []);
+
+  const turnOff = () => {
+    stopAlarm();
+    setRinging(false);
+    setLeft(null);
+  };
+
+  if (left === null) {
+    return (
+      <button type="button" className="timer-btn" onClick={() => setLeft(minutes * 60)}>
+        <ClockIcon size={16} /> טיימר {label}
+      </button>
+    );
+  }
+  return (
+    <>
+      <span className={left === 0 ? 'timer is-done' : 'timer'} role="timer" aria-live="polite">
+        <strong>{left === 0 ? 'הזמן נגמר!' : formatClock(left)}</strong>
+        {left > 0 ? (
+          <button type="button" className="mini-btn" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'המשך' : 'השהיה'}>
+            {paused ? '▶' : '❚❚'}
+          </button>
+        ) : null}
+        <button type="button" className="mini-btn" onClick={turnOff} aria-label="איפוס הטיימר">
+          ✕
+        </button>
+      </span>
+      {ringing ? (
+        <div className="alarm" role="alertdialog" aria-modal="true" aria-label="הטיימר נגמר">
+          <div className="alarm-card">
+            <span className="alarm-bell" aria-hidden="true">
+              <BellIcon size={56} />
+            </span>
+            <h2>הזמן נגמר!</h2>
+            <p>טיימר {label}</p>
+            <button type="button" className="btn btn-primary alarm-off" onClick={turnOff} autoFocus>
+              כיבוי
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+// מצב בישול: מסך מלא, שלב אחד בכל פעם, טיימרים, והמסך לא נכבה
+function CookingMode({ title, steps, ingredients, onClose }) {
+  const flat = useMemo(
+    () => toSections(steps).flatMap((sec) => sec.items.map((text) => ({ text, group: sec.title }))),
+    [steps],
+  );
+  const [i, setI] = useState(0);
+  const [showIng, setShowIng] = useState(false);
+  const lock = useRef(null);
+
+  useEffect(() => {
+    const request = async () => {
+      try {
+        if ('wakeLock' in navigator) lock.current = await navigator.wakeLock.request('screen');
+      } catch {
+        /* הדפדפן לא תומך */
+      }
+    };
+    request();
+    const onVisible = () => document.visibilityState === 'visible' && request();
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft') setI((n) => Math.min(n + 1, flat.length - 1));
+      if (e.key === 'ArrowRight') setI((n) => Math.max(n - 1, 0));
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+      lock.current?.release?.().catch(() => {});
+    };
+  }, [flat.length, onClose]);
+
+  const step = flat[i];
+  return (
+    <div className="cook" role="dialog" aria-modal="true" aria-label={`מצב בישול: ${title}`}>
+      <div className="cook-top">
+        <button type="button" className="btn btn-sm" onClick={onClose}>
+          ✕ יציאה
+        </button>
+        <span className="cook-title">{title}</span>
+        <button type="button" className="btn btn-sm" aria-expanded={showIng} onClick={() => setShowIng((v) => !v)}>
+          {showIng ? 'חזרה לשלבים' : 'רכיבים'}
+        </button>
+      </div>
+
+      {showIng ? (
+        <ul className="cook-ingredients">
+          {ingredients.map((line, n) => (
+            <li key={n}>{line}</li>
+          ))}
+        </ul>
+      ) : step ? (
+        <div className="cook-step">
+          <p className="cook-count">
+            שלב {i + 1} מתוך {flat.length}
+            {step.group ? ` · ${step.group}` : ''}
+          </p>
+          <p className="cook-text">{step.text}</p>
+          <div className="cook-timers">
+            {findTimers(step.text).map((t, n) => (
+              <Timer key={`${i}-${n}`} label={t.label} minutes={t.minutes} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <p className="cook-text">אין שלבים במתכון הזה.</p>
+      )}
+
+      {!showIng ? (
+        <div className="cook-nav">
+          <button type="button" className="btn" disabled={i === 0} onClick={() => setI((n) => n - 1)}>
+            → הקודם
+          </button>
+          {i < flat.length - 1 ? (
+            <button type="button" className="btn btn-primary" onClick={() => setI((n) => n + 1)}>
+              הבא ←
+            </button>
+          ) : (
+            <button type="button" className="btn btn-primary" onClick={onClose}>
+              בתיאבון! ✓
+            </button>
+          )}
+        </div>
+      ) : null}
+      <p className="muted cook-hint">המסך נשאר דולק בזמן הבישול</p>
+    </div>
+  );
+}
+
+// בדף המנה: שינוי כמויות, רכיבים ושלבים, רשימת קניות, מצב בישול, שיתוף והדפסה
+export default function RecipeTools({ recipe }) {
+  const [factor, setFactor] = useState(1);
+  const [cooking, setCooking] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href.split('#')[0]);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.prompt('העתיקו את הקישור:', window.location.href.split('#')[0]);
+    }
+  }
+
+  const scaled = recipe.ingredients.map((l) => scaleLine(l, factor));
+  const itemsOnly = toSections(scaled).flatMap((s) => s.items);
+
+  function share() {
+    const url = window.location.href;
+    const text = `${recipe.title} – מתכון מ-KRIMEAL\n${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  }
+
+  return (
+    <>
+      <div className="recipe-toolbar no-print">
+        <div className="scale" role="group" aria-label="כמות">
+          <span className="muted">כמות:</span>
+          {FACTORS.map(([f, label]) => (
+            <button key={f} type="button" className={factor === f ? 'chip is-on' : 'chip'} aria-pressed={factor === f} onClick={() => setFactor(f)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="tool-buttons">
+          <button type="button" className="btn btn-sm btn-primary" onClick={() => setCooking(true)}>
+            <ChefIcon size={18} /> מצב בישול
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={!itemsOnly.length}
+            title={itemsOnly.length ? undefined : 'אין רכיבים במתכון הזה'}
+            onClick={() => {
+              if (!itemsOnly.length) return;
+              addRecipe({ recipeId: recipe.id, title: recipe.title, factor, items: itemsOnly });
+              setAdded(true);
+            }}
+          >
+            {added ? (
+              <>
+                <CheckIcon size={16} /> נוסף לרשימת הקניות
+              </>
+            ) : (
+              <>
+                <CartIcon size={18} /> לרשימת הקניות
+              </>
+            )}
+          </button>
+          {added ? (
+            <Link href="/shopping-list" className="btn btn-sm">
+              לרשימה
+            </Link>
+          ) : null}
+          <button type="button" className="btn btn-sm" onClick={share}>
+            <ShareIcon size={18} /> שיתוף בוואטסאפ
+          </button>
+          <button type="button" className="btn btn-sm" onClick={copyLink}>
+            {copied ? (
+              <>
+                <CheckIcon size={16} /> הקישור הועתק
+              </>
+            ) : (
+              <>
+                <LinkIcon size={18} /> העתקת קישור
+              </>
+            )}
+          </button>
+          <button type="button" className="btn btn-sm" onClick={() => window.print()}>
+            <PrintIcon size={18} /> הדפסה
+          </button>
+        </div>
+      </div>
+
+      <div className="recipe-body">
+        <section className="ingredients" aria-labelledby="ing-title">
+          <h2 id="ing-title">
+            רכיבים{factor !== 1 ? <span className="muted scale-note"> (כמות {FACTORS.find(([f]) => f === factor)[1]})</span> : null}
+          </h2>
+          {toSections(scaled).map((sec, i) => (
+            <div key={i} className="recipe-group">
+              {sec.title ? <h3 className="recipe-subtitle">{sec.title}</h3> : null}
+              {sec.items.length ? (
+                <ul>
+                  {sec.items.map((item, j) => (
+                    <li key={j}>{item}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ))}
+        </section>
+        <section className="steps" aria-labelledby="steps-title">
+          <h2 id="steps-title">אופן ההכנה</h2>
+          {toSections(recipe.steps).map((sec, i) => (
+            <div key={i} className="recipe-group">
+              {sec.title ? <h3 className="recipe-subtitle">{sec.title}</h3> : null}
+              {sec.items.length ? (
+                <ol>
+                  {sec.items.map((step, j) => (
+                    <li key={j}>{step}</li>
+                  ))}
+                </ol>
+              ) : null}
+            </div>
+          ))}
+        </section>
+      </div>
+
+      {cooking ? (
+        <CookingMode title={recipe.title} steps={recipe.steps} ingredients={itemsOnly} onClose={() => setCooking(false)} />
+      ) : null}
+    </>
+  );
+}

@@ -29,7 +29,7 @@ router.get('/ids', async (req, res, next) => {
 router.get('/', async (req, res, next) => {
   try {
     const { rows } = await pool.query(
-      `SELECT r.id, r.title, r.description, r.category, r.image_url, r.yield_text, r.prep_minutes,
+      `SELECT r.id, r.title, r.description, r.category, r.image_url, r.yield_text, r.prep_minutes, r.prep_text,
               r.is_chef_selection, r.area_slug, r.kashrut, r.is_published, r.created_at,
               COALESCE(rt.rating_avg, 0) AS rating_avg, COALESCE(rt.rating_count, 0) AS rating_count
        FROM favorites f JOIN recipes r ON r.id = f.recipe_id

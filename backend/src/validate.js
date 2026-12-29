@@ -1,4 +1,5 @@
 // בדיקות קלט. validateRecipe מחזיר { value } או { error }
+const { parsePrepMinutes } = require('./prepTime');
 
 const IMAGE_URL = /^(https?:\/\/\S+|\/uploads\/[\w.-]+)$/i;
 const AREA_SLUG = /^[a-z][a-z0-9-]{0,39}$/;
@@ -30,8 +31,10 @@ function validateRecipe(body) {
   const steps = cleanStringArray(body.steps ?? []);
   if (!ingredients || !steps) return { error: 'רכיבים ושלבים צריכים להיות רשימה' };
 
-  const prepMinutes = optionalInt(body.prep_minutes, 0);
-  if (Number.isNaN(prepMinutes)) return { error: 'זמן ההכנה צריך להיות מספר שלם של דקות' };
+  // זמן הכנה: טקסט חופשי ("5 שעות", "לילה במקרר"). המספר בדקות משמש לסינון בתפריט
+  const prepText = typeof body.prep_text === 'string' ? body.prep_text.trim().slice(0, 60) : '';
+  const prepMinutes = prepText ? parsePrepMinutes(prepText) : optionalInt(body.prep_minutes, 0);
+  if (Number.isNaN(prepMinutes)) return { error: 'זמן ההכנה לא תקין' };
   const yieldText = typeof body.yield_text === 'string' ? body.yield_text.trim().slice(0, 80) : '';
 
   const areaSlug = typeof body.area_slug === 'string' && body.area_slug.trim() ? body.area_slug.trim() : null;
@@ -57,6 +60,7 @@ function validateRecipe(body) {
       is_published: body.is_published !== false,
       yield_text: yieldText,
       prep_minutes: prepMinutes,
+      prep_text: prepText,
       ingredients,
       steps,
       is_chef_selection: Boolean(body.is_chef_selection),

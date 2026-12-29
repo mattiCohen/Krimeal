@@ -1,8 +1,10 @@
 'use client';
 
+import RichText from './RichText';
 import Link from 'next/link';
 import { Fragment, useEffect, useState } from 'react';
 import { Stars } from './StarRating';
+import { ChatIcon, HeartIcon } from './Icons';
 
 const date = (iso) =>
   iso ? new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso)) : '—';
@@ -68,8 +70,8 @@ export default function UsersPanel({ api }) {
                 </span>
                 <span className="user-email">{u.email}</span>
                 <span className="user-stat">★ {u.ratings_count} דירוגים</span>
-                <span className="user-stat user-stat-extra">💬 {u.comments_count} תגובות</span>
-                <span className="user-stat user-stat-extra">♥ {u.favorites_count}</span>
+                <span className="user-stat user-stat-extra"><ChatIcon size={15} /> {u.comments_count} תגובות</span>
+                <span className="user-stat user-stat-extra"><HeartIcon size={15} /> {u.favorites_count}</span>
                 <span aria-hidden="true">{open === u.id ? '▲' : '▼'}</span>
               </button>
 
@@ -116,7 +118,7 @@ export default function UsersPanel({ api }) {
                                   </span>
                                 </li>
                                 <li className="activity-body" style={{ marginBottom: 6 }}>
-                                  {c.body}
+                                  <RichText text={c.body} />
                                 </li>
                               </Fragment>
                             ))}

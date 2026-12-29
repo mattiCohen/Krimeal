@@ -5,7 +5,7 @@ const { validateRecipe } = require('../validate');
 
 const router = express.Router();
 
-const LIST_COLUMNS = `r.id, r.title, r.description, r.category, r.image_url, r.yield_text, r.prep_minutes,
+const LIST_COLUMNS = `r.id, r.title, r.description, r.category, r.image_url, r.yield_text, r.prep_minutes, r.prep_text,
   r.is_chef_selection, r.area_slug, r.kashrut, r.is_published, r.created_at, COALESCE(rt.rating_avg, 0) AS rating_avg, COALESCE(rt.rating_count, 0) AS rating_count`;
 
 // ממוצע הכוכבים של כל מנה
@@ -102,7 +102,9 @@ router.get('/', async (req, res, next) => {
     }
     // טיוטות (לא מוצגות לציבור) רואים רק השפים
     if (req.user?.role !== 'admin') where.push('r.is_published = TRUE');
-    const sql = `SELECT ${LIST_COLUMNS}, COALESCE(c.sort_order, 100000) AS category_order
+    // full=1: גם הרכיבים, בשביל החיפוש "מה יש לי במקרר" בתפריט
+    const extra = req.query.full === '1' ? ', r.ingredients' : '';
+    const sql = `SELECT ${LIST_COLUMNS}${extra}, COALESCE(c.sort_order, 100000) AS category_order
                  FROM recipes r LEFT JOIN categories c ON c.name = r.category
                  ${RATINGS_JOIN}
                  ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
@@ -216,10 +218,10 @@ router.post('/', requireAdmin, async (req, res, next) => {
     await pool.query(ENSURE_CATEGORY, [value.category]);
     const { rows } = await pool.query(
       `INSERT INTO recipes (title, description, category, image_url, yield_text, prep_minutes, ingredients, steps,
-                            is_chef_selection, area_slug, kashrut, is_published)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
+                            is_chef_selection, area_slug, kashrut, is_published, prep_text)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
       [value.title, value.description, value.category, value.image_url, value.yield_text,
-        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut, value.is_published],
+        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut, value.is_published, value.prep_text],
     );
     await savePairings(rows[0].id, value.pairing_ids);
     res.status(201).json(rows[0]);
@@ -240,10 +242,10 @@ router.put('/:id', requireAdmin, async (req, res, next) => {
     await pool.query(ENSURE_CATEGORY, [value.category]);
     const { rows } = await pool.query(
       `UPDATE recipes SET title=$1, description=$2, category=$3, image_url=$4, yield_text=$5,
-              prep_minutes=$6, ingredients=$7, steps=$8, is_chef_selection=$9, area_slug=$10, kashrut=$11, is_published=$12
-       WHERE id=$13 RETURNING *`,
+              prep_minutes=$6, ingredients=$7, steps=$8, is_chef_selection=$9, area_slug=$10, kashrut=$11, is_published=$12, prep_text=$13
+       WHERE id=$14 RETURNING *`,
       [value.title, value.description, value.category, value.image_url, value.yield_text,
-        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut, value.is_published, id],
+        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut, value.is_published, value.prep_text, id],
     );
     if (!rows[0]) return res.status(404).json({ error: 'המנה לא נמצאה' });
     await savePairings(id, value.pairing_ids);

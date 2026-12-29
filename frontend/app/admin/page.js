@@ -7,6 +7,8 @@ import { useAuth } from '@/components/AuthProvider';
 import PairingPicker from '@/components/PairingPicker';
 import ActivityPanel from '@/components/ActivityPanel';
 import UsersPanel from '@/components/UsersPanel';
+import SettingsPanel from '@/components/SettingsPanel';
+import CollectionsPanel from '@/components/CollectionsPanel';
 
 const EMPTY = {
   title: '',
@@ -16,11 +18,12 @@ const EMPTY = {
   description: '',
   image_url: '',
   yield_text: '',
-  prep_minutes: '',
+  prep_text: '',
   ingredients: '',
   steps: '',
   is_chef_selection: false,
-  is_published: true,
+  // מנה חדשה בלי תמונה לא מוצגת לציבור. כשמוסיפים תמונה – מוצגת (אלא אם שיניתם ידנית)
+  is_published: false,
   pairing_ids: [],
 };
 
@@ -29,8 +32,10 @@ const TABS = [
   { id: 'recipes', label: 'מנות' },
   { id: 'categories', label: 'קטגוריות בתפריט' },
   { id: 'areas', label: 'מקומות ישיבה' },
+  { id: 'collections', label: 'תפריטים מיוחדים' },
   { id: 'activity', label: 'הודעות' },
   { id: 'users', label: 'משתמשים' },
+  { id: 'settings', label: 'הגדרות' },
 ];
 
 export default function AdminPage() {
@@ -45,6 +50,8 @@ export default function AdminPage() {
   const [message, setMessage] = useState(null);
   const messageRef = useRef(null);
   const [enhance, setEnhance] = useState(true);
+  // האם שיניתם ידנית את "מוצג לציבור" (ואז התמונה כבר לא משנה אותו)
+  const [publishTouched, setPublishTouched] = useState(false);
 
   // כניסה מהמספר שליד "ניהול" פותחת ישר את ההודעות
   useEffect(() => {
@@ -185,7 +192,7 @@ export default function AdminPage() {
     if (!file) return;
     run(async () => {
       const url = await uploadImage(file);
-      setForm((f) => ({ ...f, image_url: url }));
+      setForm((f) => ({ ...f, image_url: url, is_published: publishTouched ? f.is_published : true }));
     });
   }
 
@@ -193,6 +200,7 @@ export default function AdminPage() {
     await run(async () => {
       const r = await api(`/api/recipes/${id}`);
       setEditingId(id);
+      setPublishTouched(true);
       setForm({
         title: r.title,
         category: r.category,
@@ -201,7 +209,7 @@ export default function AdminPage() {
         description: r.description,
         image_url: r.image_url,
         yield_text: r.yield_text || '',
-        prep_minutes: r.prep_minutes ?? '',
+        prep_text: r.prep_text || (r.prep_minutes ? `${r.prep_minutes} דקות` : ''),
         ingredients: r.ingredients.join('\n'),
         steps: r.steps.join('\n'),
         is_chef_selection: r.is_chef_selection,
@@ -235,6 +243,7 @@ export default function AdminPage() {
     if (ok) {
       setForm(EMPTY);
       setEditingId(null);
+      setPublishTouched(false);
     }
   }
 
@@ -376,8 +385,8 @@ export default function AdminPage() {
                 />
               </label>
               <label className="field">
-                זמן הכנה (דקות)
-                <input type="number" min="0" value={form.prep_minutes} onChange={set('prep_minutes')} />
+                זמן הכנה
+                <input value={form.prep_text} onChange={set('prep_text')} maxLength={60} placeholder="לדוגמה: 40 דקות, שעה וחצי, 5 שעות" />
               </label>
             </div>
             <label className="field">
@@ -419,7 +428,11 @@ export default function AdminPage() {
                 <span className="thumb-wrap">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={imageSrc(form.image_url)} alt="" className="thumb" style={{ width: 96, height: 96 }} />
-                  <button type="button" className="btn btn-sm" onClick={() => setForm((f) => ({ ...f, image_url: '' }))}>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => setForm((f) => ({ ...f, image_url: '', is_published: publishTouched ? f.is_published : false }))}
+                  >
                     הסרת התמונה
                   </button>
                 </span>
@@ -440,8 +453,15 @@ export default function AdminPage() {
               <span>ספיישל השף: המנה תופיע ראשונה בתפריט ובעמוד ספיישל השף</span>
             </label>
             <label className="check">
-              <input type="checkbox" checked={form.is_published} onChange={set('is_published')} />
-              <span>מוצג לציבור. בלי סימון המנה נשמרת כטיוטה: רק אתם רואים אותה בניהול</span>
+              <input
+                type="checkbox"
+                checked={form.is_published}
+                onChange={(e) => {
+                  setPublishTouched(true);
+                  setForm((f) => ({ ...f, is_published: e.target.checked }));
+                }}
+              />
+              <span>מוצג לציבור. בלי סימון המנה נשמרת כטיוטה, ורק אתם רואים אותה בניהול. מנה חדשה בלי תמונה מתחילה כטיוטה, וכשמעלים תמונה זה מסומן לבד</span>
             </label>
             <div className="row">
               <button type="submit" className="btn btn-primary" disabled={busy}>
@@ -454,6 +474,7 @@ export default function AdminPage() {
                   onClick={() => {
                     setEditingId(null);
                     setForm(EMPTY);
+                    setPublishTouched(false);
                   }}
                 >
                   ביטול
@@ -522,6 +543,8 @@ export default function AdminPage() {
 
       {tab === 'activity' ? <ActivityPanel api={api} /> : null}
       {tab === 'users' ? <UsersPanel api={api} /> : null}
+      {tab === 'settings' ? <SettingsPanel api={api} token={token} onMessage={setMessage} /> : null}
+      {tab === 'collections' ? <CollectionsPanel api={api} recipes={recipes} /> : null}
 
       {tab === 'categories' ? (
         <CategoriesPanel categories={categories} api={api} run={run} reload={load} busy={busy} />

@@ -10,6 +10,10 @@ const commentsRouter = require('./routes/comments');
 const ratingsRouter = require('./routes/ratings');
 const activityRouter = require('./routes/activity');
 const usersRouter = require('./routes/users');
+const collectionsRouter = require('./routes/collections');
+const photosRouter = require('./routes/photos');
+const notificationsRouter = require('./routes/notifications');
+const settingsRouter = require('./routes/settings');
 const { runMigrations } = require('./migrate');
 const recipesRouter = require('./routes/recipes');
 const areasRouter = require('./routes/areas');
@@ -57,6 +61,11 @@ app.use('/api', ratingsRouter);
 // תגובות ודירוגים חדשים, למסך הניהול
 app.use('/api/activity', activityRouter);
 app.use('/api/users', usersRouter);
+app.use('/api/collections', collectionsRouter);
+app.use('/api/notifications', notificationsRouter);
+app.use('/api/settings', settingsRouter);
+// "הכנתי את זה!": /api/recipes/:id/photos ו-/api/photos/:id
+app.use('/api', photosRouter);
 
 app.use('/api/recipes', recipesRouter);
 app.use('/api/areas', areasRouter);

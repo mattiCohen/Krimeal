@@ -3,6 +3,7 @@ import { imageSrc } from '@/lib/api';
 import HeartButton from './HeartButton';
 import { Stars } from './StarRating';
 import KashrutBadge from './KashrutBadge';
+import { isNew } from '@/lib/fresh';
 
 export default function RecipeCard({ recipe }) {
   return (
@@ -24,6 +25,7 @@ export default function RecipeCard({ recipe }) {
         </span>
         <span className="recipe-card-desc">{recipe.description || ""}</span>
       </Link>
+      {isNew(recipe.created_at) ? <span className="new-ribbon">חדש</span> : null}
       <HeartButton recipeId={recipe.id} title={recipe.title} className="heart-on-card" />
     </div>
   );

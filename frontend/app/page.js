@@ -14,6 +14,9 @@ export default async function HomePage() {
     getRecipes('?chef=true'),
   ]);
   const preview = recipes.slice(0, 3);
+  // חדש בתפריט: 3 המנות האחרונות שנוספו
+  // "חדש בתפריט": תמיד 3 המנות האחרונות שנוספו (התווית "חדש" רק על מנות מהשבוע האחרון)
+  const latest = [...recipes].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 3);
   // כל יום מנה אחרת מספיישל השף (היום מתחלף בחצות לפי שעון ישראל)
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
   const dayNumber = Math.floor(Date.parse(`${today}T00:00:00Z`) / 86400000);
@@ -39,6 +42,19 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
+
+      {latest.length ? (
+        <section className="section" aria-labelledby="new-title">
+          <div className="container" style={{ padding: 0 }}>
+            <SectionTitle eyebrow="WHAT'S NEW" title="חדש בתפריט" id="new-title" subtitle="המנות האחרונות שעלו לתפריט" />
+            <div className="grid">
+              {latest.map((r) => (
+                <RecipeCard key={r.id} recipe={r} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="section section-white" aria-labelledby="seating-title">
         <div className="container" style={{ padding: 0 }}>

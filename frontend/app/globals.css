@@ -12,6 +12,10 @@
   --line: #dce5ec;
   --soft: #e8eef2;
   --sky: #9ec1da;
+  /* הדגשה רכה במקום אדום: תכלת-אפור */
+  --accent: #5b82a3;
+  --accent-soft: #e2ecf4;
+  --icon-fill: #dbe8f2;
   --radius: 16px;
   --font-he: 'Heebo', system-ui, sans-serif;
   --font-latin: 'Montserrat', system-ui, sans-serif;
@@ -251,12 +255,12 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .card-wrap, .menu-li { position: relative; }
 .heart { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 44px; height: 44px; border-radius: 999px; border: 0; background: rgba(250, 247, 242, 0.92); color: var(--ink); cursor: pointer; box-shadow: 0 2px 8px rgba(30, 45, 60, 0.18); transition: transform 0.12s ease; font: inherit; }
 .heart:hover { transform: scale(1.08); }
-.heart.is-on { color: #b4464b; }
+.heart.is-on { color: var(--accent); }
 .heart-on-card { position: absolute; top: 24px; inset-inline-start: 24px; }
 .heart-on-menu { position: absolute; top: 18px; inset-inline-start: 18px; width: 36px; height: 36px; }
 .heart-on-menu svg { width: 18px; height: 18px; }
 .heart-labeled { width: auto; height: 46px; padding: 0 20px; border: 2px solid var(--ink); box-shadow: none; background: transparent; font-size: 16px; font-weight: 500; }
-.heart-labeled.is-on { border-color: #b4464b; }
+.heart-labeled.is-on { border-color: var(--accent); }
 
 /* ---------- כרטיסי מנות באותו גובה ---------- */
 .grid { align-items: stretch; }
@@ -358,16 +362,16 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 
 /* ---------- טיוטות, הודעות ומשתמשים בניהול ---------- */
 .draft-badge { display: inline-block; margin-inline-start: 8px; font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; background: #f3e6cf; color: #7a5a1e; }
-.nav-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; margin-inline-start: 6px; border-radius: 999px; background: #b4464b; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }
-.new-count { margin-inline-start: 10px; font-size: 14px; font-weight: 500; padding: 3px 10px; border-radius: 999px; background: #b4464b; color: #fff; vertical-align: middle; }
+.nav-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; margin-inline-start: 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }
+.new-count { margin-inline-start: 10px; font-size: 14px; font-weight: 500; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: #fff; vertical-align: middle; }
 .activity-list, .user-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .activity-list li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; background: var(--white); display: flex; flex-direction: column; gap: 6px; }
-.activity-list li.is-new { border-color: #b4464b; background: #fdf6f5; }
+.activity-list li.is-new { border-color: var(--accent); background: #f4f8fb; }
 .activity-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 15px; }
 .activity-head a { text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
 .activity-date { margin-inline-start: auto; font-size: 13px; color: var(--slate); }
 .activity-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.new-dot { font-size: 11px; font-weight: 700; color: #fff; background: #b4464b; padding: 2px 8px; border-radius: 999px; }
+.new-dot { font-size: 11px; font-weight: 700; color: #fff; background: var(--accent); padding: 2px 8px; border-radius: 999px; }
 .user-row { border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
 .user-summary { font: inherit; width: 100%; display: grid; grid-template-columns: minmax(140px, 1.4fr) minmax(160px, 1.6fr) repeat(3, auto) 24px; align-items: center; gap: 12px; text-align: right; background: none; border: 0; padding: 12px 16px; cursor: pointer; color: var(--ink); }
 .user-summary:hover { background: var(--cream); border-radius: 12px; }
@@ -383,3 +387,133 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
   .user-email, .user-stat-extra { display: none; }
   .user-detail { grid-template-columns: 1fr; }
 }
+
+/* ---------- שדרוגים: חדש, כלים בדף המנה, מצב בישול, קניות, תמונות אורחים, תגובות ---------- */
+.header-tools { display: inline-flex; align-items: center; gap: 12px; }
+.shopping-link { position: relative; display: inline-flex; align-items: center; font-size: 22px; min-width: 40px; min-height: 40px; justify-content: center; }
+.shopping-link .nav-badge { position: absolute; top: -4px; inset-inline-end: -6px; margin: 0; }
+.new-ribbon { position: absolute; top: 24px; inset-inline-end: 24px; background: var(--accent-soft); color: var(--ink-deep); border: 1px solid #c3d6e6; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; box-shadow: 0 2px 8px rgba(30, 45, 60, 0.2); }
+.new-mark { font-size: 12px; font-weight: 700; color: var(--ink-deep); background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; }
+.new-pill { background: var(--accent-soft); color: var(--ink-deep); border-color: #c3d6e6; }
+.menu-item-time { font-size: 14px; color: var(--slate); }
+.chip { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid #b7c8d6; background: var(--white); color: var(--ink); cursor: pointer; }
+.chip.is-on { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+
+.recipe-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 32px 0 8px; padding: 14px 16px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+.scale { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tool-buttons { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.scale-note { font-size: 15px; font-weight: 400; }
+
+.cook { position: fixed; inset: 0; z-index: 100; background: var(--cream); display: flex; flex-direction: column; padding: 18px 20px 24px; gap: 18px; overflow-y: auto; }
+.cook-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cook-title { font-weight: 700; font-size: 18px; text-align: center; flex: 1; }
+.cook-step { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 820px; width: 100%; margin: 0 auto; gap: 18px; }
+.cook-count { color: var(--slate); font-size: 16px; margin: 0; }
+.cook-text { font-size: clamp(24px, 4vw, 36px); line-height: 1.5; margin: 0; color: var(--ink-deep); }
+.cook-timers { display: flex; flex-wrap: wrap; gap: 10px; }
+.timer-btn { font: inherit; font-size: 17px; padding: 10px 18px; border-radius: 999px; border: 2px solid var(--ink); background: var(--white); cursor: pointer; color: var(--ink); }
+.timer { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; padding: 8px 16px; border-radius: 999px; background: var(--ink); color: var(--cream); }
+.timer .mini-btn { background: transparent; color: inherit; border-color: rgba(255, 255, 255, 0.4); }
+.timer.is-done { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.05); } }
+.cook-nav { display: flex; justify-content: space-between; gap: 12px; max-width: 820px; width: 100%; margin: 0 auto; }
+.cook-nav .btn { min-height: 56px; font-size: 18px; flex: 1; }
+.cook-ingredients { max-width: 820px; width: 100%; margin: 0 auto; font-size: 22px; line-height: 1.8; flex: 1; }
+.cook-hint { text-align: center; font-size: 13px; margin: 0; }
+
+.shopping { max-width: 760px; display: flex; flex-direction: column; gap: 16px; }
+.shopping-recipe { gap: 10px; }
+.shopping-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.shopping-head h2 { font-size: 22px; margin: 0; }
+.shopping-head .comment-delete { margin-inline-start: auto; }
+.shopping-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.shopping-items label { display: flex; align-items: center; gap: 10px; font-size: 17px; cursor: pointer; }
+.shopping-items input { width: 22px; height: 22px; }
+.shopping-items .is-done span { text-decoration: line-through; color: var(--slate); }
+
+.user-photos { margin-top: 56px; display: flex; flex-direction: column; gap: 10px; }
+.user-photos h2 { font-size: 26px; }
+.photo-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.photo-grid li { display: flex; flex-direction: column; gap: 6px; }
+.photo-grid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; background: var(--soft); display: block; }
+.photo-grid li.is-pending img { opacity: 0.6; }
+.photo-meta { font-size: 14px; }
+.photo-upload { display: flex; flex-direction: column; gap: 10px; max-width: 520px; }
+
+.menu-search { max-width: 900px; margin: 0 auto 8px; padding: 0 24px; display: flex; flex-direction: column; gap: 10px; }
+.menu-search-row { display: flex; gap: 10px; }
+.menu-search-row .picker-search { flex: 1; }
+.menu-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.menu-filters select { font: inherit; padding: 8px 12px; border: 1px solid #b7c8d6; border-radius: 10px; background: var(--white); color: var(--ink); }
+.menu-filters .fridge { flex: 1 1 260px; }
+
+.collection-card .card-rating { font-weight: 500; }
+
+.format-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.emoji-pick { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 4px 6px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px rgba(30, 45, 60, 0.12); }
+.emoji-pick button { font-size: 20px; background: none; border: 0; padding: 4px; cursor: pointer; border-radius: 8px; line-height: 1; }
+.emoji-pick button:hover { background: var(--cream); }
+.reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.reaction { font: inherit; font-size: 15px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); cursor: pointer; color: var(--ink); }
+.reaction:disabled { cursor: default; }
+.reaction.is-mine { border-color: var(--ink); background: #e8eef3; }
+.reaction span { font-size: 13px; }
+.reaction-add { display: inline-flex; align-items: center; gap: 6px; }
+.comment-actions { margin-inline-start: auto; display: inline-flex; gap: 12px; }
+.comment-actions .comment-delete { margin: 0; }
+
+.replied-badge { font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; background: #e5efe3; color: #3f6b3c; }
+.not-replied { font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; background: #f3e6cf; color: #7a5a1e; }
+
+/* הדפסה: רק המתכון עצמו */
+@media print {
+  .site-header, .site-footer, .no-print, .comments, .pairings, .heart, .back-link, .rating, .user-photos { display: none !important; }
+  body { background: #fff; }
+  .recipe-page { padding: 0; }
+  .recipe-hero img { max-height: 260px; }
+  .recipe-body { grid-template-columns: 1fr 1.4fr; }
+}
+
+/* ---------- התראות לאורחים ---------- */
+.bell { font-size: 18px; padding: 0 14px; }
+.notif-quote { margin: 0; font-size: 14px; border-inline-start: 3px solid var(--line); padding-inline-start: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment.is-highlight { box-shadow: 0 0 0 3px #c8963e; transition: box-shadow 0.3s ease; }
+
+/* ---------- אייקונים ---------- */
+.icon { flex: none; vertical-align: -0.2em; }
+.btn .icon { color: var(--steel); }
+.btn-primary .icon { color: #fff; --icon-fill: rgba(255, 255, 255, 0.18); }
+.btn { gap: 8px; }
+.bell { padding: 0 12px; }
+.bell .icon, .shopping-link .icon { color: var(--steel); }
+.shopping-link .icon { width: 26px; height: 26px; }
+.pill .icon, .menu-item-time .icon, .timer-btn .icon { color: var(--mist); }
+.heart.is-on { color: var(--accent); }
+.heart.is-on svg path { fill: currentColor; }
+
+/* ---------- עורך התגובות ---------- */
+.rich-editor { display: flex; flex-direction: column; gap: 6px; }
+.format-bar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.fmt-btn { font: inherit; font-size: 17px; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--white); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.fmt-btn:hover { background: var(--accent-soft); }
+.fmt-btn.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink-deep); }
+.fmt-sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.emoji-wrap { position: relative; display: inline-flex; }
+.rich-box { min-height: 88px; max-height: 260px; overflow-y: auto; font-size: 16px; line-height: 1.7; padding: 12px 14px; border: 1px solid #b7c8d6; border-radius: 12px; background: var(--white); color: var(--ink); outline: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rich-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.rich-box.is-empty::before { content: attr(data-placeholder); color: #8a9aa8; pointer-events: none; }
+
+/* ---------- צלצול הטיימר ---------- */
+.alarm { position: fixed; inset: 0; z-index: 200; background: rgba(47, 64, 82, 0.55); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.alarm-card { background: var(--white); border-radius: 24px; padding: 32px 40px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: 0 20px 60px rgba(30, 45, 60, 0.35); min-width: 280px; }
+.alarm-card h2 { margin: 6px 0 0; font-size: 30px; }
+.alarm-bell { color: var(--accent); animation: ring 1s ease-in-out infinite; transform-origin: 50% 10%; }
+.alarm-off { margin-top: 12px; min-width: 180px; font-size: 20px; min-height: 56px; }
+@keyframes ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-5deg); } }
+@media (prefers-reduced-motion: reduce) { .alarm-bell { animation: none; } }
+
+/* ---------- הגדרות בניהול ---------- */
+.sound-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sound-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; background: var(--white); }
+.sound-list li.is-on { border-color: var(--accent); background: #f4f8fb; }
