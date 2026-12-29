@@ -8,6 +8,7 @@ import PairingPicker from '@/components/PairingPicker';
 import ActivityPanel from '@/components/ActivityPanel';
 import UsersPanel from '@/components/UsersPanel';
 import SettingsPanel from '@/components/SettingsPanel';
+import Select from '@/components/Select';
 import CollectionsPanel from '@/components/CollectionsPanel';
 
 const EMPTY = {
@@ -330,25 +331,31 @@ export default function AdminPage() {
                 שם המנה
                 <input value={form.title} onChange={set('title')} placeholder="לדוגמה: לחם הבית" required />
               </label>
-              <label className="field">
-                קטגוריה בתפריט
-                <select value={form.category} onChange={set('category')}>
-                  {!categories.some((c) => c.name === form.category) ? (
-                    <option value={form.category}>{form.category}</option>
-                  ) : null}
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.name}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                באיזה חדר מגישים
-                <select
+              <div className="field">
+                <span>קטגוריה בתפריט</span>
+                <Select
+                  label="קטגוריה בתפריט"
+                  value={form.category}
+                  onChange={(v) => setForm((f) => ({ ...f, category: v }))}
+                  options={[
+                    ...(!categories.some((c) => c.name === form.category) ? [{ value: form.category, label: form.category }] : []),
+                    ...categories.map((c) => ({ value: c.name, label: c.name })),
+                  ]}
+                />
+              </div>
+              <div className="field">
+                <span>באיזה חדר מגישים</span>
+                <Select
+                  label="באיזה חדר מגישים"
                   value={form.area_slug}
-                  onChange={(e) => {
-                    const slug = e.target.value;
+                  options={[
+                    { value: '', label: 'בלי חדר מסוים' },
+                    ...areas.map((a) => ({
+                      value: a.slug,
+                      label: `${a.name_he}${a.kashrut ? ` (${a.kashrut === 'meat' ? 'בשרי' : 'חלבי'})` : ''}`,
+                    })),
+                  ]}
+                  onChange={(slug) => {
                     const room = areas.find((a) => a.slug === slug);
                     // חדר בשרי/חלבי: המנה מקבלת את האגף שלו (אלא אם היא פרווה)
                     setForm((f) => ({
@@ -357,25 +364,21 @@ export default function AdminPage() {
                       kashrut: room?.kashrut && f.kashrut !== 'parve' ? room.kashrut : f.kashrut,
                     }));
                   }}
-                >
-                  <option value="">בלי חדר מסוים</option>
-                  {areas.map((a) => (
-                    <option key={a.slug} value={a.slug}>
-                      {a.name_he}
-                      {a.kashrut ? ` (${a.kashrut === 'meat' ? 'בשרי' : 'חלבי'})` : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                בשרי / חלבי / פרווה
-                <select value={form.kashrut} onChange={set('kashrut')} required>
-                  <option value="">בחרו…</option>
-                  <option value="meat">בשרי</option>
-                  <option value="dairy">חלבי</option>
-                  <option value="parve">פרווה</option>
-                </select>
-              </label>
+                />
+              </div>
+              <div className="field">
+                <span>בשרי / חלבי / פרווה</span>
+                <Select
+                  label="בשרי, חלבי או פרווה"
+                  value={form.kashrut}
+                  onChange={(v) => setForm((f) => ({ ...f, kashrut: v }))}
+                  options={[
+                    { value: 'meat', label: 'בשרי' },
+                    { value: 'dairy', label: 'חלבי' },
+                    { value: 'parve', label: 'פרווה' },
+                  ]}
+                />
+              </div>
               <label className="field">
                 כמות / גודל תבנית
                 <input
@@ -492,17 +495,15 @@ export default function AdminPage() {
                 חיפוש לפי שם
                 <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
               </label>
-              <label className="field">
-                קטגוריה
-                <select value={filterCat} onChange={(e) => setFilterCat(e.target.value)}>
-                  <option value="">הכול</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.name}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="field">
+                <span>קטגוריה</span>
+                <Select
+                  label="סינון לפי קטגוריה"
+                  value={filterCat}
+                  onChange={setFilterCat}
+                  options={[{ value: '', label: 'הכול' }, ...categories.map((c) => ({ value: c.name, label: c.name }))]}
+                />
+              </div>
             </div>
             <ul className="admin-list">
               {recipes

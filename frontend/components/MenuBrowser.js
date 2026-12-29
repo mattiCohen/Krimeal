@@ -7,8 +7,9 @@ import { isNew } from '@/lib/fresh';
 import HeartButton from './HeartButton';
 import KashrutBadge from './KashrutBadge';
 import { ClockIcon } from './Icons';
+import Select from './Select';
 
-function MenuItem({ recipe }) {
+function MenuItem({ recipe, fridgeTotal = 0 }) {
   return (
     <li className="menu-li">
       <Link href={`/menu/${recipe.id}`} className="menu-item">
@@ -23,6 +24,11 @@ function MenuItem({ recipe }) {
           </span>
           {recipe.description ? <span className="menu-item-desc">{recipe.description}</span> : null}
           {recipe.prep_text ? <span className="menu-item-time"><ClockIcon size={15} /> {recipe.prep_text}</span> : null}
+          {fridgeTotal ? (
+            <span className="fridge-hits">
+              יש לכם {recipe.fridgeHits} מתוך {fridgeTotal} הרכיבים שכתבתם
+            </span>
+          ) : null}
         </span>
       </Link>
       <HeartButton recipeId={recipe.id} title={recipe.title} className="heart-on-menu" />
@@ -56,11 +62,11 @@ const TIMES = [
   ['120', 'עד שעתיים'],
 ];
 
-const words = (text) =>
-  text
-    .split(/[,،\n]+/)
-    .map((w) => w.trim())
-    .filter(Boolean);
+// "ביצים" ו"ביצה" נחשבים אותו רכיב: מורידים סיומות של רבים ונקבה
+const stem = (w) => {
+  const s = w.trim().replace(/^ה(?=\S{3,})/, '');
+  return s.length > 3 ? s.replace(/(ים|ות|ה|ת)$/, '') : s;
+};
 
 // התפריט, עם חיפוש וסינון: שם, בשרי/חלבי/פרווה, חדר, זמן הכנה, ומה יש לי במקרר
 export default function MenuBrowser({ recipes, sections, areas }) {
@@ -68,26 +74,39 @@ export default function MenuBrowser({ recipes, sections, areas }) {
   const [kashrut, setKashrut] = useState('');
   const [area, setArea] = useState('');
   const [maxTime, setMaxTime] = useState('');
-  const [fridge, setFridge] = useState('');
+  const [fridge, setFridge] = useState([]); // הרכיבים שיש לי
+  const [fridgeText, setFridgeText] = useState('');
   const [open, setOpen] = useState(false);
 
-  const active = q.trim() || kashrut || area || maxTime || fridge.trim();
+  const active = q.trim() || kashrut || area || maxTime || fridge.length;
+
+  // מוסיף רכיב (או כמה, מופרדים בפסיק)
+  const addFridge = (text) => {
+    const items = text.split(/[,،\n]+/).map((w) => w.trim()).filter(Boolean);
+    if (items.length) setFridge((list) => [...new Set([...list, ...items])]);
+    setFridgeText('');
+  };
 
   const results = useMemo(() => {
     if (!active) return [];
     const text = q.trim();
-    const have = words(fridge);
-    return recipes.filter((r) => {
+    const have = fridge.map(stem);
+    const matches = (r) => {
+      const ing = (r.ingredients || []).join(' ');
+      return have.filter((w) => ing.includes(w)).length;
+    };
+    return recipes
+      .filter((r) => {
       if (text && !`${r.title} ${r.description || ''} ${r.category}`.includes(text)) return false;
       if (kashrut && r.kashrut !== kashrut) return false;
       if (area && r.area_slug !== area) return false;
       if (maxTime && !(r.prep_minutes && r.prep_minutes <= Number(maxTime))) return false;
-      if (have.length) {
-        const ing = (r.ingredients || []).join(' ');
-        if (!have.every((w) => ing.includes(w))) return false;
-      }
+      // מנות שיש בהן לפחות רכיב אחד ממה שיש לי, קודם אלה שמשתמשות בהכי הרבה
+      if (have.length && !matches(r)) return false;
       return true;
-    });
+      })
+      .map((r) => ({ ...r, fridgeHits: have.length ? matches(r) : 0 }))
+      .sort((a, b) => b.fridgeHits - a.fridgeHits);
   }, [active, q, kashrut, area, maxTime, fridge, recipes]);
 
   const clear = () => {
@@ -95,7 +114,8 @@ export default function MenuBrowser({ recipes, sections, areas }) {
     setKashrut('');
     setArea('');
     setMaxTime('');
-    setFridge('');
+    setFridge([]);
+    setFridgeText('');
   };
 
   return (
@@ -128,28 +148,45 @@ export default function MenuBrowser({ recipes, sections, areas }) {
                 </button>
               ))}
             </div>
-            <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="מקום ישיבה">
-              <option value="">כל מקומות הישיבה</option>
-              {areas.map((a) => (
-                <option key={a.slug} value={a.slug}>
-                  {a.name_he}
-                </option>
-              ))}
-            </select>
-            <select value={maxTime} onChange={(e) => setMaxTime(e.target.value)} aria-label="זמן הכנה">
-              {TIMES.map(([v, label]) => (
-                <option key={v} value={v}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <input
-              value={fridge}
-              onChange={(e) => setFridge(e.target.value)}
-              placeholder="מה יש לי במקרר? למשל: ביצים, גבינה"
-              aria-label="מה יש לי במקרר"
-              className="picker-search fridge"
+            <Select
+              label="מקום ישיבה"
+              value={area}
+              onChange={setArea}
+              options={[{ value: '', label: 'כל מקומות הישיבה' }, ...areas.map((a) => ({ value: a.slug, label: a.name_he }))]}
             />
+            <Select label="זמן הכנה" value={maxTime} onChange={setMaxTime} options={TIMES.map(([v, label]) => ({ value: v, label }))} />
+            <div className="fridge">
+              <div className="fridge-box">
+                {fridge.map((item) => (
+                  <span key={item} className="fridge-chip">
+                    {item}
+                    <button type="button" aria-label={`להסיר את ${item}`} onClick={() => setFridge((l) => l.filter((x) => x !== item))}>
+                      ×
+                    </button>
+                  </span>
+                ))}
+                <input
+                  value={fridgeText}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (/[,،]/.test(v)) addFridge(v);
+                    else setFridgeText(v);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addFridge(fridgeText);
+                    } else if (e.key === 'Backspace' && !fridgeText && fridge.length) {
+                      setFridge((l) => l.slice(0, -1));
+                    }
+                  }}
+                  onBlur={() => fridgeText.trim() && addFridge(fridgeText)}
+                  placeholder={fridge.length ? 'עוד רכיב…' : 'מה יש לי במקרר? כתבו רכיב ולחצו Enter'}
+                  aria-label="מה יש לי במקרר"
+                />
+              </div>
+              <span className="muted hint">אפשר להוסיף כמה רכיבים. המנות שמשתמשות בהכי הרבה מהם יופיעו ראשונות</span>
+            </div>
           </div>
         ) : null}
       </div>
@@ -163,7 +200,7 @@ export default function MenuBrowser({ recipes, sections, areas }) {
             {results.length ? (
               <ul className="menu-list">
                 {results.map((r) => (
-                  <MenuItem key={r.id} recipe={r} />
+                  <MenuItem key={r.id} recipe={r} fridgeTotal={fridge.length} />
                 ))}
               </ul>
             ) : (

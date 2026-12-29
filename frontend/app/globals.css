@@ -533,3 +533,27 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
   .header-inner { flex-wrap: wrap; gap: 12px 24px; }
   .main-nav { order: 3; width: 100%; flex-wrap: wrap; gap: 0 22px; }
 }
+
+/* ---------- רשימה נפתחת מעוצבת ---------- */
+.select { position: relative; min-width: 200px; }
+.select-button { font: inherit; font-size: 16px; font-weight: 400; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; border: 1px solid #b7c8d6; border-radius: 12px; background: var(--white); color: var(--ink); cursor: pointer; text-align: right; }
+.select-button:hover { border-color: var(--accent); }
+.select-button:focus-visible, .select.is-open .select-button { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.select-arrow { color: var(--mist); transition: transform 0.15s ease; flex: none; }
+.select.is-open .select-arrow { transform: rotate(180deg); }
+.select-placeholder { color: #8a9aa8; }
+.select-list { position: absolute; z-index: 30; top: calc(100% + 6px); inset-inline: 0; margin: 0; padding: 6px; list-style: none; background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(47, 64, 82, 0.16); max-height: 280px; overflow-y: auto; animation: msg-in 0.12s ease; }
+.select-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 400; color: var(--ink); }
+.select-list li.is-active { background: var(--accent-soft); }
+.select-list li.is-selected { font-weight: 600; color: var(--ink-deep); }
+.select-list li svg { color: var(--accent); flex: none; }
+
+/* ---------- מה יש לי במקרר ---------- */
+.fridge { display: flex; flex-direction: column; gap: 4px; flex: 1 1 320px; }
+.fridge-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; padding: 5px 10px; border: 1px solid #b7c8d6; border-radius: 12px; background: var(--white); }
+.fridge-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.fridge-box input { font: inherit; font-size: 16px; flex: 1 1 160px; min-width: 120px; border: 0; outline: none; background: transparent; color: var(--ink); padding: 6px 4px; }
+.fridge-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--accent-soft); color: var(--ink-deep); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 15px; }
+.fridge-chip button { font: inherit; width: 22px; height: 22px; border-radius: 999px; border: 0; background: transparent; color: var(--steel); cursor: pointer; line-height: 1; font-size: 17px; }
+.fridge-chip button:hover { background: #c9dbe9; }
+.fridge-hits { font-size: 13px; color: var(--accent); font-weight: 500; }
