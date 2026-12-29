@@ -23,8 +23,8 @@ function validateRecipe(body) {
   const imageUrl = typeof body.image_url === 'string' ? body.image_url.trim() : '';
 
   if (!title) return { error: 'חסר שם למנה' };
-  if (!imageUrl) return { error: 'לכל מנה בתפריט חייבת להיות תמונה' };
-  if (!isImageUrl(imageUrl)) return { error: 'כתובת התמונה לא תקינה' };
+  // תמונה לא חובה: בלי תמונה מוצגת תמונת ברירת מחדל
+  if (imageUrl && !isImageUrl(imageUrl)) return { error: 'כתובת התמונה לא תקינה' };
 
   const ingredients = cleanStringArray(body.ingredients ?? []);
   const steps = cleanStringArray(body.steps ?? []);
@@ -53,7 +53,8 @@ function validateRecipe(body) {
       title,
       description: typeof body.description === 'string' ? body.description.trim() : '',
       category: typeof body.category === 'string' && body.category.trim() ? body.category.trim() : 'עיקריות',
-      image_url: imageUrl,
+      image_url: imageUrl || null,
+      is_published: body.is_published !== false,
       yield_text: yieldText,
       prep_minutes: prepMinutes,
       ingredients,

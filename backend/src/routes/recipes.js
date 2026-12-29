@@ -6,7 +6,7 @@ const { validateRecipe } = require('../validate');
 const router = express.Router();
 
 const LIST_COLUMNS = `r.id, r.title, r.description, r.category, r.image_url, r.yield_text, r.prep_minutes,
-  r.is_chef_selection, r.area_slug, r.kashrut, COALESCE(rt.rating_avg, 0) AS rating_avg, COALESCE(rt.rating_count, 0) AS rating_count`;
+  r.is_chef_selection, r.area_slug, r.kashrut, r.is_published, r.created_at, COALESCE(rt.rating_avg, 0) AS rating_avg, COALESCE(rt.rating_count, 0) AS rating_count`;
 
 // ממוצע הכוכבים של כל מנה
 const RATINGS_JOIN = `LEFT JOIN (SELECT recipe_id, ROUND(AVG(stars)::numeric, 1)::float8 AS rating_avg, COUNT(*)::int AS rating_count
@@ -100,6 +100,8 @@ router.get('/', async (req, res, next) => {
     if (req.query.chef === 'true') {
       where.push('r.is_chef_selection = TRUE');
     }
+    // טיוטות (לא מוצגות לציבור) רואים רק השפים
+    if (req.user?.role !== 'admin') where.push('r.is_published = TRUE');
     const sql = `SELECT ${LIST_COLUMNS}, COALESCE(c.sort_order, 100000) AS category_order
                  FROM recipes r LEFT JOIN categories c ON c.name = r.category
                  ${RATINGS_JOIN}
@@ -137,7 +139,7 @@ router.get('/:id/pairings', async (req, res, next) => {
     const manual = await pool.query(
       `SELECT ${LIST_COLUMNS}
        FROM recipe_pairings p JOIN recipes r ON r.id = p.paired_id ${RATINGS_JOIN}
-       WHERE p.recipe_id = $1 AND r.kashrut = ANY($2) AND ${sameRoom}
+       WHERE p.recipe_id = $1 AND r.kashrut = ANY($2) AND r.is_published AND ${sameRoom}
        ORDER BY p.sort_order`,
       [id, allowed, me.area_slug],
     );
@@ -152,7 +154,7 @@ router.get('/:id/pairings', async (req, res, next) => {
             picks AS (SELECT id, MIN(rank) AS rank FROM (SELECT * FROM owners UNION ALL SELECT * FROM siblings) x GROUP BY id)
        SELECT ${LIST_COLUMNS}
        FROM picks JOIN recipes r ON r.id = picks.id ${RATINGS_JOIN}
-       WHERE r.kashrut = ANY($2) AND ${sameRoom}
+       WHERE r.kashrut = ANY($2) AND r.is_published AND ${sameRoom}
        ORDER BY picks.rank, r.title
        LIMIT 12`,
       [id, allowed, me.area_slug],
@@ -167,7 +169,7 @@ router.get('/:id/pairings', async (req, res, next) => {
     const { rows } = await pool.query(
       `SELECT ${LIST_COLUMNS}
        FROM recipes r ${RATINGS_JOIN}
-       WHERE r.id <> $1 AND r.kashrut = ANY($2) AND ${sameRoom} AND r.category <> $4
+       WHERE r.id <> $1 AND r.kashrut = ANY($2) AND r.is_published AND ${sameRoom} AND r.category <> $4
        ORDER BY r.is_chef_selection DESC, md5(r.id::text || current_date::text)
        LIMIT 12`,
       [id, allowed, me.area_slug, me.category],
@@ -194,7 +196,9 @@ router.get('/:id', async (req, res, next) => {
        WHERE r.id = $1`,
       [id],
     );
-    if (!rows[0]) return res.status(404).json({ error: 'המנה לא נמצאה' });
+    if (!rows[0] || (!rows[0].is_published && req.user?.role !== 'admin')) {
+      return res.status(404).json({ error: 'המנה לא נמצאה' });
+    }
     const pairs = await pool.query('SELECT paired_id FROM recipe_pairings WHERE recipe_id = $1 ORDER BY sort_order', [id]);
     res.json({ ...rows[0], pairing_ids: pairs.rows.map((p) => p.paired_id) });
   } catch (err) {
@@ -212,10 +216,10 @@ router.post('/', requireAdmin, async (req, res, next) => {
     await pool.query(ENSURE_CATEGORY, [value.category]);
     const { rows } = await pool.query(
       `INSERT INTO recipes (title, description, category, image_url, yield_text, prep_minutes, ingredients, steps,
-                            is_chef_selection, area_slug, kashrut)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
+                            is_chef_selection, area_slug, kashrut, is_published)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
       [value.title, value.description, value.category, value.image_url, value.yield_text,
-        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut],
+        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut, value.is_published],
     );
     await savePairings(rows[0].id, value.pairing_ids);
     res.status(201).json(rows[0]);
@@ -236,10 +240,10 @@ router.put('/:id', requireAdmin, async (req, res, next) => {
     await pool.query(ENSURE_CATEGORY, [value.category]);
     const { rows } = await pool.query(
       `UPDATE recipes SET title=$1, description=$2, category=$3, image_url=$4, yield_text=$5,
-              prep_minutes=$6, ingredients=$7, steps=$8, is_chef_selection=$9, area_slug=$10, kashrut=$11
-       WHERE id=$12 RETURNING *`,
+              prep_minutes=$6, ingredients=$7, steps=$8, is_chef_selection=$9, area_slug=$10, kashrut=$11, is_published=$12
+       WHERE id=$13 RETURNING *`,
       [value.title, value.description, value.category, value.image_url, value.yield_text,
-        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut, id],
+        value.prep_minutes, value.ingredients, value.steps, value.is_chef_selection, value.area_slug, value.kashrut, value.is_published, id],
     );
     if (!rows[0]) return res.status(404).json({ error: 'המנה לא נמצאה' });
     await savePairings(id, value.pairing_ids);

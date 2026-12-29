@@ -11,7 +11,7 @@ router.get('/', async (_req, res, next) => {
     const { rows } = await pool.query(
       `SELECT a.*,
               (SELECT COUNT(*)::int FROM area_images i WHERE i.area_slug = a.slug) AS image_count,
-              (SELECT COUNT(*)::int FROM recipes r WHERE r.area_slug = a.slug)     AS recipe_count
+              (SELECT COUNT(*)::int FROM recipes r WHERE r.area_slug = a.slug AND r.is_published) AS recipe_count
          FROM areas a
         ORDER BY a.sort_order`,
     );

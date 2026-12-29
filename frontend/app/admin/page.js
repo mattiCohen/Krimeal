@@ -5,6 +5,8 @@ import { API_URL, imageSrc } from '@/lib/api';
 import { enhancePhoto, shrinkPhoto } from '@/lib/enhance';
 import { useAuth } from '@/components/AuthProvider';
 import PairingPicker from '@/components/PairingPicker';
+import ActivityPanel from '@/components/ActivityPanel';
+import UsersPanel from '@/components/UsersPanel';
 
 const EMPTY = {
   title: '',
@@ -18,6 +20,7 @@ const EMPTY = {
   ingredients: '',
   steps: '',
   is_chef_selection: false,
+  is_published: true,
   pairing_ids: [],
 };
 
@@ -26,6 +29,8 @@ const TABS = [
   { id: 'recipes', label: 'מנות' },
   { id: 'categories', label: 'קטגוריות בתפריט' },
   { id: 'areas', label: 'מקומות ישיבה' },
+  { id: 'activity', label: 'הודעות' },
+  { id: 'users', label: 'משתמשים' },
 ];
 
 export default function AdminPage() {
@@ -41,11 +46,18 @@ export default function AdminPage() {
   const messageRef = useRef(null);
   const [enhance, setEnhance] = useState(true);
 
-  // כל הודעה (הצלחה או שגיאה) – גוללים אליה כדי שתראו אותה
+  // כניסה מהמספר שליד "ניהול" פותחת ישר את ההודעות
   useEffect(() => {
-    if (message && messageRef.current) {
-      messageRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    const wanted = new URLSearchParams(window.location.search).get('tab');
+    if (wanted && TABS.some((t) => t.id === wanted)) setTab(wanted);
+  }, []);
+
+  // כל הודעה מופיעה בראש הדף: גוללים למעלה, וההודעה נעלמת לבד אחרי כמה שניות
+  useEffect(() => {
+    if (!message) return undefined;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const t = setTimeout(() => setMessage(null), message.type === 'ok' ? 3500 : 7000);
+    return () => clearTimeout(t);
   }, [message]);
 
   // ההעדפה של שיפור התמונות נשמרת בדפדפן
@@ -193,6 +205,7 @@ export default function AdminPage() {
         ingredients: r.ingredients.join('\n'),
         steps: r.steps.join('\n'),
         is_chef_selection: r.is_chef_selection,
+        is_published: r.is_published !== false,
         pairing_ids: r.pairing_ids || [],
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -201,6 +214,15 @@ export default function AdminPage() {
 
   async function onSubmit(e) {
     e.preventDefault();
+    // שדות חובה: מציגים הודעה ברורה מה חסר
+    const missing = [];
+    if (!form.title.trim()) missing.push('שם המנה');
+    if (!form.category.trim()) missing.push('קטגוריה');
+    if (!form.kashrut) missing.push('בשרי / חלבי / פרווה');
+    if (missing.length) {
+      setMessage({ type: 'error', text: `חסר למלא: ${missing.join(', ')}` });
+      return;
+    }
     const payload = { ...form, ingredients: lines(form.ingredients), steps: lines(form.steps) };
     const ok = await run(async () => {
       if (editingId) {
@@ -292,7 +314,7 @@ export default function AdminPage() {
 
       {tab === 'recipes' ? (
         <>
-          <form className="panel" onSubmit={onSubmit}>
+          <form className="panel" onSubmit={onSubmit} noValidate>
             <h2 style={{ fontSize: 24 }}>{editingId ? 'עריכת מנה' : 'מנה חדשה בתפריט'}</h2>
             <div className="form-grid">
               <label className="field">
@@ -381,14 +403,26 @@ export default function AdminPage() {
               </label>
             </div>
             <div className="row">
-              <label className="field" style={{ flex: '1 1 260px' }}>
-                תמונה (חובה)
-                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onRecipeImage} disabled={busy} />
-              </label>
+              {/* div ולא label: רק לחיצה על הכפתור עצמו פותחת את בחירת הקובץ */}
+              <div className="field" style={{ flex: '1 1 260px' }}>
+                <span>תמונה (לא חובה – בלי תמונה תוצג תמונת ברירת מחדל)</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={onRecipeImage}
+                  disabled={busy}
+                  aria-label="בחירת תמונה למנה"
+                />
+              </div>
               <EnhanceToggle enhance={enhance} onChange={toggleEnhance} />
               {form.image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={imageSrc(form.image_url)} alt="" className="thumb" style={{ width: 96, height: 96 }} />
+                <span className="thumb-wrap">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imageSrc(form.image_url)} alt="" className="thumb" style={{ width: 96, height: 96 }} />
+                  <button type="button" className="btn btn-sm" onClick={() => setForm((f) => ({ ...f, image_url: '' }))}>
+                    הסרת התמונה
+                  </button>
+                </span>
               ) : null}
             </div>
             <PairingPicker
@@ -405,8 +439,12 @@ export default function AdminPage() {
               <input type="checkbox" checked={form.is_chef_selection} onChange={set('is_chef_selection')} />
               <span>ספיישל השף: המנה תופיע ראשונה בתפריט ובעמוד ספיישל השף</span>
             </label>
+            <label className="check">
+              <input type="checkbox" checked={form.is_published} onChange={set('is_published')} />
+              <span>מוצג לציבור. בלי סימון המנה נשמרת כטיוטה: רק אתם רואים אותה בניהול</span>
+            </label>
             <div className="row">
-              <button type="submit" className="btn btn-primary" disabled={busy || !form.image_url}>
+              <button type="submit" className="btn btn-primary" disabled={busy}>
                 {editingId ? 'שמירת שינויים' : 'הוספה לתפריט'}
               </button>
               {editingId ? (
@@ -460,6 +498,8 @@ export default function AdminPage() {
                         {r.area_slug ? ` · ${areaName(r.area_slug)}` : ''}
                         {r.is_chef_selection ? ' · ספיישל השף' : ''}
                       </span>
+                      {!r.is_published ? <span className="draft-badge">טיוטה – לא מוצג</span> : null}
+                      {!r.image_url ? <span className="draft-badge">בלי תמונה</span> : null}
                     </span>
                   </div>
                   <div className="row">
@@ -479,6 +519,9 @@ export default function AdminPage() {
           </section>
         </>
       ) : null}
+
+      {tab === 'activity' ? <ActivityPanel api={api} /> : null}
+      {tab === 'users' ? <UsersPanel api={api} /> : null}
 
       {tab === 'categories' ? (
         <CategoriesPanel categories={categories} api={api} run={run} reload={load} busy={busy} />
@@ -662,9 +705,10 @@ function AreaPanel({ area, api, run, uploadImage, busy }) {
         ) : (
           <div className="thumb" style={{ width: 120, height: 90 }} />
         )}
-        <label className="field" style={{ flex: '1 1 240px' }}>
-          תמונה ראשית (בדף הבית ובראש העמוד)
+        <div className="field" style={{ flex: '1 1 240px' }}>
+          <span>תמונה ראשית (בדף הבית ובראש העמוד)</span>
           <input
+            aria-label="תמונה ראשית"
             type="file"
             accept="image/jpeg,image/png,image/webp"
             disabled={busy}
@@ -678,13 +722,14 @@ function AreaPanel({ area, api, run, uploadImage, busy }) {
               }, 'התמונה הראשית עודכנה');
             }}
           />
-        </label>
+        </div>
       </div>
 
       <h3 style={{ fontSize: 19 }}>גלריה ({detail?.images.length ?? 0} תמונות)</h3>
-      <label className="field">
-        הוספת תמונות (אפשר לבחור כמה בבת אחת)
+      <div className="field">
+        <span>הוספת תמונות (אפשר לבחור כמה בבת אחת)</span>
         <input
+          aria-label="הוספת תמונות לגלריה"
           type="file"
           multiple
           accept="image/jpeg,image/png,image/webp"
@@ -702,7 +747,7 @@ function AreaPanel({ area, api, run, uploadImage, busy }) {
             }, `נוספו ${files.length} תמונות לגלריה`);
           }}
         />
-      </label>
+      </div>
       {detail?.images.length ? (
         <ul className="gallery-admin">
           {detail.images.map((img) => (

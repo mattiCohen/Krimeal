@@ -8,6 +8,8 @@ const authRouter = require('./routes/auth');
 const favoritesRouter = require('./routes/favorites');
 const commentsRouter = require('./routes/comments');
 const ratingsRouter = require('./routes/ratings');
+const activityRouter = require('./routes/activity');
+const usersRouter = require('./routes/users');
 const { runMigrations } = require('./migrate');
 const recipesRouter = require('./routes/recipes');
 const areasRouter = require('./routes/areas');
@@ -52,6 +54,9 @@ app.use('/api/favorites', favoritesRouter);
 // תגובות: /api/recipes/:id/comments ו-/api/comments/:id
 app.use('/api', commentsRouter);
 app.use('/api', ratingsRouter);
+// תגובות ודירוגים חדשים, למסך הניהול
+app.use('/api/activity', activityRouter);
+app.use('/api/users', usersRouter);
 
 app.use('/api/recipes', recipesRouter);
 app.use('/api/areas', areasRouter);
