@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { verify } = require('../auth/token');
+const { pool } = require('../db');
 
 function bearer(req) {
   const header = req.get('authorization') || '';
@@ -23,7 +24,17 @@ function loadUser(req, _res, next) {
   } else if (token) {
     try {
       const payload = verify(token);
-      if (payload) req.user = { id: payload.sub, role: payload.role, name: payload.name };
+      if (payload) {
+        req.user = { id: payload.sub, role: payload.role, name: payload.name };
+        // מסמנים שהמשתמש היה באתר (לכל היותר פעם ב-5 דקות, בלי לעכב את הבקשה)
+        pool
+          .query(
+            `UPDATE users SET last_seen_at = now()
+             WHERE id = $1 AND (last_seen_at IS NULL OR last_seen_at < now() - interval '5 minutes')`,
+            [payload.sub],
+          )
+          .catch(() => {});
+      }
     } catch (err) {
       console.error(err.message);
     }

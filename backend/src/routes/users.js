@@ -9,7 +9,15 @@ router.use(requireAdmin);
 router.get('/', async (_req, res, next) => {
   try {
     const { rows } = await pool.query(
-      `SELECT u.id, u.name, u.email, u.role, u.created_at, u.last_login_at,
+      `SELECT u.id, u.name, u.email, u.role, u.last_login_at,
+              -- ההרשמה היא תמיד הפעולה הראשונה של המשתמש
+              LEAST(u.created_at,
+                    (SELECT MIN(c.created_at) FROM comments c WHERE c.user_id = u.id),
+                    (SELECT MIN(t.updated_at) FROM ratings t WHERE t.user_id = u.id),
+                    (SELECT MIN(f.created_at) FROM favorites f WHERE f.user_id = u.id)) AS created_at,
+              GREATEST(u.created_at, u.last_login_at, u.last_seen_at,
+                       (SELECT MAX(c.created_at) FROM comments c WHERE c.user_id = u.id),
+                       (SELECT MAX(t.updated_at) FROM ratings t WHERE t.user_id = u.id)) AS last_active_at,
               (u.google_id IS NOT NULL) AS with_google,
               (SELECT COUNT(*)::int FROM ratings t WHERE t.user_id = u.id) AS ratings_count,
               (SELECT COUNT(*)::int FROM comments c WHERE c.user_id = u.id) AS comments_count,

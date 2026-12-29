@@ -517,3 +517,19 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .sound-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .sound-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; background: var(--white); }
 .sound-list li.is-on { border-color: var(--accent); background: #f4f8fb; }
+
+/* ---------- כותרת בשורה אחת: לוגו והתפריט בימין, כפתורי המשתמש בשמאל ---------- */
+.header-inner { flex-wrap: nowrap; justify-content: flex-start; gap: 36px; }
+.brand { flex: none; }
+.main-nav { flex-wrap: nowrap; gap: 4px 26px; white-space: nowrap; }
+.header-tools { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; flex: none; }
+.header-tools .user-menu { flex-wrap: nowrap; gap: 8px; }
+.header-tools .btn-sm { min-height: 40px; padding: 0 16px; font-size: 15px; }
+.header-tools .bell { padding: 0 11px; }
+@media (max-width: 1500px) {
+  .header-tools .user-hello { display: none; }
+}
+@media (max-width: 1180px) {
+  .header-inner { flex-wrap: wrap; gap: 12px 24px; }
+  .main-nav { order: 3; width: 100%; flex-wrap: wrap; gap: 0 22px; }
+}

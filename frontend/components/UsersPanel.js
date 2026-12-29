@@ -6,8 +6,18 @@ import { Fragment, useEffect, useState } from 'react';
 import { Stars } from './StarRating';
 import { ChatIcon, HeartIcon } from './Icons';
 
+// תאריך ושעה, כדי שיהיה ברור גם הסדר של פעולות מאותו יום
 const date = (iso) =>
-  iso ? new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso)) : '—';
+  iso
+    ? new Intl.DateTimeFormat('he-IL', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Asia/Jerusalem',
+      }).format(new Date(iso))
+    : '—';
 
 // בניהול: כל המשתמשים הרשומים. לחיצה על משתמש פותחת את הדירוגים והתגובות שלו
 export default function UsersPanel({ api }) {
@@ -78,7 +88,7 @@ export default function UsersPanel({ api }) {
               {open === u.id ? (
                 <div className="user-detail">
                   <p className="muted hint" style={{ gridColumn: '1 / -1', margin: 0 }}>
-                    נרשם/ה ב-{date(u.created_at)} {u.with_google ? '(עם גוגל)' : ''} · התחבר/ה לאחרונה: {date(u.last_login_at)}
+                    נרשם/ה ב-{date(u.created_at)} {u.with_google ? '(עם גוגל)' : ''} · פעיל/ה באתר לאחרונה: {date(u.last_active_at)}
                   </p>
                   {!d ? (
                     <p className="muted">טוען…</p>
