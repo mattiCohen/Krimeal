@@ -34,7 +34,7 @@ export default async function HomePage() {
           <p className="est">EST. 2026</p>
           <div className="divider" />
           <p className="intro">
-            ברוכים הבאים ל-KRIMEAL, מסעדת הבוטיק של משפחת קרימלובסקי. הכתובת: הבית שלנו בבית שמש. השפים: אנחנו.
+            ברוכים הבאים ל-KRIMEAL, מסעדת הבוטיק של משפחת קרימלובסקי. הכתובת: הבית שלנו. השפים: אנחנו.
             כל מנה בתפריט היא מתכון שאנחנו באמת אוהבים ומכינים בבית.
           </p>
           <Link href="/menu" className="btn btn-primary" style={{ marginTop: 14 }}>
