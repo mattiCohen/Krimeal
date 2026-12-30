@@ -3,18 +3,18 @@ import { Emblem, Wordmark } from '@/components/Logo';
 import AreaCard from '@/components/AreaCard';
 import RecipeCard from '@/components/RecipeCard';
 import SectionTitle from '@/components/SectionTitle';
-import { getAreas, getRecipes, imageSrc } from '@/lib/api';
+import { getAreas, getCollections, getRecipes, imageSrc } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [areas, recipes, chefPicks] = await Promise.all([
+  const [areas, recipes, chefPicks, collections] = await Promise.all([
     getAreas(),
     getRecipes(),
     getRecipes('?chef=true'),
+    getCollections(),
   ]);
   const preview = recipes.slice(0, 3);
-  // חדש בתפריט: 3 המנות האחרונות שנוספו
   // "חדש בתפריט": תמיד 3 המנות האחרונות שנוספו (התווית "חדש" רק על מנות מהשבוע האחרון)
   const latest = [...recipes].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 3);
   // כל יום מנה אחרת מספיישל השף (היום מתחלף בחצות לפי שעון ישראל)
@@ -56,7 +56,38 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="section section-white" aria-labelledby="seating-title">
+      {collections.length ? (
+        <section className="section section-white" aria-labelledby="special-title">
+          <div className="container" style={{ padding: 0 }}>
+            <SectionTitle
+              eyebrow="SPECIAL MENUS"
+              title="תפריטים מיוחדים"
+              id="special-title"
+              subtitle="אוספי מנות שהשפים הרכיבו לשבת, לחג ולאירוח"
+            />
+            <div className="grid">
+              {collections.slice(0, 3).map((c) => (
+                <Link key={c.id} href={`/collections/${c.id}`} className="recipe-card collection-card">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imageSrc(c.image_url)} alt="" className="recipe-card-img" loading="lazy" />
+                  <span className="recipe-card-title">{c.name}</span>
+                  <span className="recipe-card-desc">{c.description || ''}</span>
+                  <span className="card-rating">{c.recipe_count} מנות</span>
+                </Link>
+              ))}
+            </div>
+            {collections.length > 3 ? (
+              <div className="center">
+                <Link href="/collections" className="btn">
+                  לכל התפריטים המיוחדים
+                </Link>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="section" aria-labelledby="seating-title">
         <div className="container" style={{ padding: 0 }}>
           <SectionTitle eyebrow="SEATING" title="מקומות הישיבה" id="seating-title" />
           <div className="grid">
@@ -67,7 +98,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="menu-title">
+      <section className="section section-white" aria-labelledby="menu-title">
         <div className="container" style={{ padding: 0 }}>
           <SectionTitle
             eyebrow="THE MENU"

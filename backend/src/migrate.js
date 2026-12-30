@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { pool } = require('./db');
+const { parsePrepMinutes } = require('./prepTime');
 
 const MIGRATIONS_DIR = path.join(__dirname, '..', 'migrations');
 
@@ -30,6 +31,15 @@ async function runMigrations() {
       } catch (err) {
         await client.query('ROLLBACK');
         throw new Error(`Migration ${file} failed: ${err.message}`);
+      }
+    }
+
+    // זמן ההכנה מחושב מהטקסט ("3/4 שעה" → 45). כשהחישוב משתפר, מעדכנים מנות קיימות
+    const recipes = await client.query("SELECT id, prep_text, prep_minutes FROM recipes WHERE prep_text <> ''");
+    for (const r of recipes.rows) {
+      const minutes = parsePrepMinutes(r.prep_text);
+      if (minutes !== r.prep_minutes) {
+        await client.query('UPDATE recipes SET prep_minutes = $2 WHERE id = $1', [r.id, minutes]);
       }
     }
   } finally {
