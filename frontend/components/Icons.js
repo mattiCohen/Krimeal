@@ -103,3 +103,34 @@ export const SpeakerIcon = ({ size = 20 }) => (
     <path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
   </svg>
 );
+
+// אייקונים מודרניים לסרגל המתכון (קו עגול + מילוי רך)
+export const BagIcon = ({ size = 24 }) => (
+  <svg {...base(size)} strokeWidth="1.8">
+    <path d="M5.5 8.5h13l-1 10.2a2 2 0 0 1-2 1.8h-7a2 2 0 0 1-2-1.8z" fill={FILL} />
+    <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
+  </svg>
+);
+
+export const WhatsAppIcon = ({ size = 24 }) => (
+  <svg {...base(size)} strokeWidth="1.8">
+    <path d="M12 3.6a8.4 8.4 0 0 0-7.2 12.7L3.8 20.4l4.2-1a8.4 8.4 0 1 0 4-15.8z" fill={FILL} />
+    <path d="M9.1 8.6c-.3.4-.6 1-.4 1.9.4 1.6 2.3 3.6 4 4.2.9.3 1.6.1 2-.3l.5-.7-1.6-1-.7.6c-.8-.3-1.6-1.1-1.9-1.9l.6-.7-1-1.6z" strokeWidth="1.3" fill="currentColor" />
+  </svg>
+);
+
+export const ChainIcon = ({ size = 24 }) => (
+  <svg {...base(size)} strokeWidth="2">
+    <path d="M10 13.5a4.5 4.5 0 0 0 6.4.2l2.8-2.8a4.5 4.5 0 0 0-6.4-6.4L11.4 5.9" />
+    <path d="M14 10.5a4.5 4.5 0 0 0-6.4-.2l-2.8 2.8a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4" />
+  </svg>
+);
+
+export const PrinterIcon = ({ size = 24 }) => (
+  <svg {...base(size)} strokeWidth="1.8">
+    <path d="M7 8V4.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V8" />
+    <rect x="3" y="8" width="18" height="9" rx="2.5" fill={FILL} />
+    <rect x="7" y="13.5" width="10" height="7" rx="1.2" fill="var(--white)" />
+    <circle cx="17.2" cy="11" r=".9" fill="currentColor" stroke="none" />
+  </svg>
+);

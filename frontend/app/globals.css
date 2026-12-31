@@ -591,3 +591,11 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .player .rate-select .select-button { min-height: 34px; font-size: 14px; border-radius: 999px; }
 .player .read-now { font-size: 13px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media print { .player { display: none; } }
+
+/* ---------- אייקונים גדולים ומודרניים בסרגל המתכון ---------- */
+.toolbar-side { gap: 10px; }
+.toolbar-side .icon-btn { width: 50px; height: 50px; border-radius: 16px; background: linear-gradient(160deg, #f3f7fa, #e3ecf3); border: 1px solid #d6e3ed; color: var(--ink); --icon-fill: #c9dceb; box-shadow: 0 1px 2px rgba(47, 64, 82, 0.06); transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+.toolbar-side .icon-btn:hover { transform: translateY(-2px); background: linear-gradient(160deg, #eaf2f8, #d5e4ef); box-shadow: 0 6px 14px rgba(47, 64, 82, 0.12); }
+.toolbar-side .icon-btn:disabled { transform: none; box-shadow: none; opacity: 0.45; }
+.toolbar-side .icon-btn.is-done { background: var(--accent); border-color: var(--accent); color: #fff; }
+.toolbar-side .icon-btn .icon { width: 24px; height: 24px; }
