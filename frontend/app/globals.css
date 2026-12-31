@@ -599,3 +599,6 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .toolbar-side .icon-btn:disabled { opacity: 0.4; background: var(--white); }
 .toolbar-side .icon-btn.is-done { color: var(--accent); border-color: var(--accent); background: var(--white); }
 .toolbar-side .icon-btn .icon { width: 22px; height: 22px; }
+/* מספר ההתראות על הפעמון, כמו על העגלה */
+.bell { position: relative; }
+.bell .nav-badge { position: absolute; top: -6px; inset-inline-end: -6px; margin: 0; box-shadow: 0 0 0 2px var(--cream); }
