@@ -2,10 +2,10 @@
 // בוחר קול נשי בעברית, הכי טבעי שיש במכשיר
 export const RATES = [
   { id: 'xslow', label: 'איטי מאוד', rate: 0.6 },
-  { id: 'slow', label: 'איטי', rate: 0.8 },
-  { id: 'normal', label: 'רגיל', rate: 1 },
-  { id: 'fast', label: 'מהיר', rate: 1.25 },
-  { id: 'xfast', label: 'מהיר מאוד', rate: 1.5 },
+  { id: 'slow', label: 'איטי', rate: 0.72 },
+  { id: 'normal', label: 'רגיל', rate: 0.85 },
+  { id: 'fast', label: 'מהיר', rate: 1 },
+  { id: 'xfast', label: 'מהיר מאוד', rate: 1.2 },
 ];
 
 export const supported = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -98,7 +98,7 @@ export function speakAll(parts, { rate = 1, from = 0, onPart, onEnd } = {}) {
     u.lang = voice?.lang || 'he-IL';
     if (voice) u.voice = voice;
     u.rate = rate;
-    u.pitch = 1.05;
+    u.pitch = 1;
     u.onend = () => next(i + 1);
     u.onerror = (e) => {
       if (e.error !== 'interrupted' && e.error !== 'canceled') next(i + 1);

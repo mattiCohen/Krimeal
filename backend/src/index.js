@@ -14,6 +14,7 @@ const collectionsRouter = require('./routes/collections');
 const photosRouter = require('./routes/photos');
 const notificationsRouter = require('./routes/notifications');
 const settingsRouter = require('./routes/settings');
+const ttsRouter = require('./routes/tts');
 const { runMigrations } = require('./migrate');
 const recipesRouter = require('./routes/recipes');
 const areasRouter = require('./routes/areas');
@@ -64,6 +65,7 @@ app.use('/api/users', usersRouter);
 app.use('/api/collections', collectionsRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/settings', settingsRouter);
+app.use('/api/tts', ttsRouter);
 // "הכנתי את זה!": /api/recipes/:id/photos ו-/api/photos/:id
 app.use('/api', photosRouter);
 

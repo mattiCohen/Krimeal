@@ -566,3 +566,28 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .cook-top .read-aloud { justify-content: center; }
 .cook-top { flex-wrap: wrap; gap: 10px; }
 @media print { .read-aloud { display: none; } }
+.photo-preview { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.photo-preview img { max-width: 320px; width: 100%; max-height: 320px; object-fit: contain; border-radius: 14px; border: 1px solid var(--line); background: var(--white); }
+.photo-replace { cursor: pointer; }
+
+/* ---------- סרגל הכלים של המתכון, נקי ומסודר ---------- */
+.recipe-toolbar { gap: 12px 20px; padding: 12px 16px; }
+.toolbar-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.toolbar-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.toolbar-sep { width: 1px; height: 26px; background: var(--line); margin: 0 6px; }
+.toolbar-note { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--slate); }
+.segmented { display: inline-flex; background: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.segmented button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.segmented button.is-on { background: var(--white); color: var(--ink-deep); font-weight: 600; box-shadow: 0 1px 4px rgba(47, 64, 82, 0.15); }
+.icon-btn { font: inherit; width: 40px; height: 40px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--steel); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; font-size: 14px; }
+.icon-btn:hover { background: var(--accent-soft); border-color: #c9dbe9; }
+.icon-btn:disabled { opacity: 0.4; cursor: default; background: transparent; }
+.icon-btn.is-done { color: var(--accent); background: var(--accent-soft); }
+.icon-btn.is-primary { background: var(--ink); color: #fff; }
+.icon-btn.is-primary:hover { background: var(--ink-deep); }
+.player { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--cream); }
+.player-label { font-size: 14px; color: var(--slate); margin-inline-start: 4px; }
+.player .rate-select { min-width: 120px; }
+.player .rate-select .select-button { min-height: 34px; font-size: 14px; border-radius: 999px; }
+.player .read-now { font-size: 13px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media print { .player { display: none; } }

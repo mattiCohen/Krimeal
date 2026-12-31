@@ -15,6 +15,7 @@ export default function UserPhotos({ recipeId }) {
   const [caption, setCaption] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [picked, setPicked] = useState(null); // { file, url } – תמונה שנבחרה ועוד לא נשלחה
 
   const load = useCallback(() => {
     fetch(`${API_URL}/api/recipes/${recipeId}/photos`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
@@ -25,14 +26,29 @@ export default function UserPhotos({ recipeId }) {
 
   useEffect(load, [load]);
 
-  async function onFile(e) {
+  // אחרי בחירת קובץ רק מציגים אותו. שולחים רק כשלוחצים "שליחה"
+  function onFile(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (picked) URL.revokeObjectURL(picked.url);
+    setPicked({ file, url: URL.createObjectURL(file) });
+    setNote('');
+  }
+
+  function cancelPick() {
+    if (picked) URL.revokeObjectURL(picked.url);
+    setPicked(null);
+  }
+
+  useEffect(() => () => picked && URL.revokeObjectURL(picked.url), [picked]);
+
+  async function send() {
+    if (!picked) return;
     setBusy(true);
     setNote('');
     try {
-      const url = await uploadPhoto(file, token);
+      const url = await uploadPhoto(picked.file, token);
       const res = await fetch(`${API_URL}/api/recipes/${recipeId}/photos`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -41,6 +57,7 @@ export default function UserPhotos({ recipeId }) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'ההעלאה נכשלה');
       setCaption('');
+      setPicked(null);
       setNote(data.approved ? 'התמונה עלתה!' : 'תודה! התמונה תופיע כאן אחרי שהשפים יאשרו אותה.');
       load();
     } catch (err) {
@@ -96,10 +113,29 @@ export default function UserPhotos({ recipeId }) {
             maxLength={200}
             className="picker-search"
           />
-          <div className="field">
-            <span>{busy ? 'מעלה…' : 'העלאת תמונה של המנה שהכנתם'}</span>
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} disabled={busy} aria-label="העלאת תמונה" />
-          </div>
+          {picked ? (
+            <div className="photo-preview">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={picked.url} alt="התמונה שבחרתם" />
+              <div className="row">
+                <button type="button" className="btn btn-sm btn-primary" onClick={send} disabled={busy}>
+                  {busy ? 'שולח…' : 'שליחה'}
+                </button>
+                <label className="btn btn-sm photo-replace">
+                  בחירת תמונה אחרת
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} disabled={busy} hidden />
+                </label>
+                <button type="button" className="btn btn-sm" onClick={cancelPick} disabled={busy}>
+                  ביטול
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="field">
+              <span>העלאת תמונה של המנה שהכנתם</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} aria-label="בחירת תמונה" />
+            </div>
+          )}
           {note ? <p className="muted">{note}</p> : null}
         </div>
       ) : (

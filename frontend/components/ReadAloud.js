@@ -87,30 +87,40 @@ export default function ReadAloud({ sections, label = 'האזנה למתכון',
 
   if (!ok) return null;
 
+  const rateSelect = (
+    <Select
+      label="קצב ההקראה"
+      value={rate}
+      onChange={changeRate}
+      options={RATES.map((r) => ({ value: r.id, label: r.label }))}
+      className="rate-select"
+    />
+  );
+
+  if (!playing) {
+    return (
+      <button type="button" className="btn btn-sm" onClick={() => start(0)}>
+        <SpeakerIcon size={18} /> {label}
+      </button>
+    );
+  }
+
   return (
-    <div className={compact ? 'read-aloud is-compact' : 'read-aloud'} role="group" aria-label="הקראה בקול">
-      {!playing ? (
-        <button type="button" className="btn btn-sm" onClick={() => start(0)}>
-          <SpeakerIcon size={18} /> {label}
+    <div className={compact ? 'player is-compact' : 'player'} role="group" aria-label="הקראה בקול">
+      {paused ? (
+        <button type="button" className="icon-btn is-primary" onClick={() => start(pos.current)} title="המשך" aria-label="המשך ההקראה">
+          ▶
         </button>
       ) : (
-        <>
-          {paused ? (
-            <button type="button" className="btn btn-sm btn-primary" onClick={() => start(pos.current)}>
-              ▶ המשך
-            </button>
-          ) : (
-            <button type="button" className="btn btn-sm btn-primary" onClick={pause}>
-              ❚❚ השהיה
-            </button>
-          )}
-          <button type="button" className="btn btn-sm" onClick={end} aria-label="עצירת ההקראה">
-            ■ עצירה
-          </button>
-        </>
+        <button type="button" className="icon-btn is-primary" onClick={pause} title="השהיה" aria-label="השהיית ההקראה">
+          ❚❚
+        </button>
       )}
-      <Select label="קצב ההקראה" value={rate} onChange={changeRate} options={RATES.map((r) => ({ value: r.id, label: `קצב: ${r.label}` }))} className="rate-select" />
-      {playing && now && !compact ? <span className="muted read-now">מקריאה: {now}</span> : null}
+      <button type="button" className="icon-btn" onClick={end} title="עצירה" aria-label="עצירת ההקראה">
+        ■
+      </button>
+      <span className="player-label">קצב</span>
+      {rateSelect}
     </div>
   );
 }

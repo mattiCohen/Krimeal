@@ -216,15 +216,7 @@ export default function RecipeTools({ recipe }) {
   return (
     <>
       <div className="recipe-toolbar no-print">
-        <div className="scale" role="group" aria-label="כמות">
-          <span className="muted">כמות:</span>
-          {FACTORS.map(([f, label]) => (
-            <button key={f} type="button" className={factor === f ? 'chip is-on' : 'chip'} aria-pressed={factor === f} onClick={() => setFactor(f)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="tool-buttons">
+        <div className="toolbar-main">
           <button type="button" className="btn btn-sm btn-primary" onClick={() => setCooking(true)}>
             <ChefIcon size={18} /> מצב בישול
           </button>
@@ -241,50 +233,52 @@ export default function RecipeTools({ recipe }) {
               })),
             ]}
           />
-          <button
-            type="button"
-            className="btn btn-sm"
-            disabled={!itemsOnly.length}
-            title={itemsOnly.length ? undefined : 'אין רכיבים במתכון הזה'}
-            onClick={() => {
-              if (!itemsOnly.length) return;
-              addRecipe({ recipeId: recipe.id, title: recipe.title, factor, items: itemsOnly });
-              setAdded(true);
-            }}
-          >
-            {added ? (
-              <>
-                <CheckIcon size={16} /> נוסף לרשימת הקניות
-              </>
-            ) : (
-              <>
-                <CartIcon size={18} /> לרשימת הקניות
-              </>
-            )}
-          </button>
+        </div>
+
+        <div className="toolbar-side">
+          <div className="segmented" role="group" aria-label="כמות">
+            {FACTORS.map(([f, label]) => (
+              <button key={f} type="button" className={factor === f ? 'is-on' : ''} aria-pressed={factor === f} onClick={() => setFactor(f)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className="toolbar-sep" aria-hidden="true" />
           {added ? (
-            <Link href="/shopping-list" className="btn btn-sm">
-              לרשימה
+            <Link href="/shopping-list" className="icon-btn is-done" title="נוסף לרשימת הקניות – לרשימה" aria-label="נוסף לרשימת הקניות. מעבר לרשימה">
+              <CheckIcon size={18} />
             </Link>
-          ) : null}
-          <button type="button" className="btn btn-sm" onClick={share}>
-            <ShareIcon size={18} /> שיתוף בוואטסאפ
+          ) : (
+            <button
+              type="button"
+              className="icon-btn"
+              disabled={!itemsOnly.length}
+              title={itemsOnly.length ? 'הוספה לרשימת הקניות' : 'אין רכיבים במתכון הזה'}
+              aria-label="הוספה לרשימת הקניות"
+              onClick={() => {
+                if (!itemsOnly.length) return;
+                addRecipe({ recipeId: recipe.id, title: recipe.title, factor, items: itemsOnly });
+                setAdded(true);
+              }}
+            >
+              <CartIcon size={20} />
+            </button>
+          )}
+          <button type="button" className="icon-btn" onClick={share} title="שיתוף בוואטסאפ" aria-label="שיתוף בוואטסאפ">
+            <ShareIcon size={20} />
           </button>
-          <button type="button" className="btn btn-sm" onClick={copyLink}>
-            {copied ? (
-              <>
-                <CheckIcon size={16} /> הקישור הועתק
-              </>
-            ) : (
-              <>
-                <LinkIcon size={18} /> העתקת קישור
-              </>
-            )}
+          <button type="button" className={copied ? 'icon-btn is-done' : 'icon-btn'} onClick={copyLink} title={copied ? 'הקישור הועתק' : 'העתקת קישור'} aria-label="העתקת קישור">
+            {copied ? <CheckIcon size={18} /> : <LinkIcon size={20} />}
           </button>
-          <button type="button" className="btn btn-sm" onClick={() => window.print()}>
-            <PrintIcon size={18} /> הדפסה
+          <button type="button" className="icon-btn" onClick={() => window.print()} title="הדפסה" aria-label="הדפסה">
+            <PrintIcon size={20} />
           </button>
         </div>
+        {copied || added ? (
+          <p className="toolbar-note" role="status">
+            {copied ? 'הקישור הועתק ✓' : 'נוסף לרשימת הקניות ✓ (לחיצה על ✓ פותחת את הרשימה)'}
+          </p>
+        ) : null}
       </div>
 
       <div className="recipe-body">
