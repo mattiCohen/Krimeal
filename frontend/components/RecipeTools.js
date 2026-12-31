@@ -7,6 +7,7 @@ import { scaleLine } from '@/lib/scale';
 import { addRecipe } from '@/lib/shopping';
 import { findTimers, formatClock } from '@/lib/times';
 import { getTimerSound, startAlarm, stopAlarm } from '@/lib/alarm';
+import ReadAloud from './ReadAloud';
 import { BellIcon, CartIcon, ChefIcon, CheckIcon, ClockIcon, LinkIcon, PrintIcon, ShareIcon } from './Icons';
 
 const FACTORS = [
@@ -125,6 +126,18 @@ function CookingMode({ title, steps, ingredients, onClose }) {
           ✕ יציאה
         </button>
         <span className="cook-title">{title}</span>
+        <ReadAloud
+          compact
+          label={showIng ? 'הקראת הרכיבים' : 'הקראת השלב'}
+          autoKey={`${showIng}-${i}`}
+          sections={
+            showIng
+              ? [{ title: 'רכיבים', lines: ingredients }]
+              : step
+                ? [{ title: `שלב ${i + 1}`, lines: [step.text] }]
+                : []
+          }
+        />
         <button type="button" className="btn btn-sm" aria-expanded={showIng} onClick={() => setShowIng((v) => !v)}>
           {showIng ? 'חזרה לשלבים' : 'רכיבים'}
         </button>
@@ -215,6 +228,19 @@ export default function RecipeTools({ recipe }) {
           <button type="button" className="btn btn-sm btn-primary" onClick={() => setCooking(true)}>
             <ChefIcon size={18} /> מצב בישול
           </button>
+          <ReadAloud
+            sections={[
+              { title: recipe.title, lines: [recipe.description || ''].filter(Boolean) },
+              ...toSections(scaled).map((sec, i) => ({
+                title: i === 0 ? `רכיבים${sec.title ? `. ${sec.title}` : ''}` : sec.title,
+                lines: sec.items,
+              })),
+              ...toSections(recipe.steps).map((sec, i) => ({
+                title: i === 0 ? `אופן ההכנה${sec.title ? `. ${sec.title}` : ''}` : sec.title,
+                lines: sec.items.map((t, n) => `שלב ${n + 1}, ${t}`),
+              })),
+            ]}
+          />
           <button
             type="button"
             className="btn btn-sm"

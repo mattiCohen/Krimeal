@@ -557,3 +557,12 @@ a.area h3 { font-family: var(--font-he); font-size: 24px; font-weight: 500; lett
 .fridge-chip button { font: inherit; width: 22px; height: 22px; border-radius: 999px; border: 0; background: transparent; color: var(--steel); cursor: pointer; line-height: 1; font-size: 17px; }
 .fridge-chip button:hover { background: #c9dbe9; }
 .fridge-hits { font-size: 13px; color: var(--accent); font-weight: 500; }
+
+/* ---------- הקראה בקול ---------- */
+.read-aloud { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.read-aloud .rate-select { min-width: 150px; }
+.read-aloud .rate-select .select-button { min-height: 40px; font-size: 15px; }
+.read-now { font-size: 14px; }
+.cook-top .read-aloud { justify-content: center; }
+.cook-top { flex-wrap: wrap; gap: 10px; }
+@media print { .read-aloud { display: none; } }

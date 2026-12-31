@@ -95,3 +95,11 @@ export const SmileIcon = ({ size = 20 }) => (
     <path d="M9.3 9.6h.01M14.7 9.6h.01" strokeWidth="2.4" />
   </svg>
 );
+
+export const SpeakerIcon = ({ size = 20 }) => (
+  <svg {...base(size)}>
+    <path d="M4.5 9.5h3l4.5-3.8v12.6l-4.5-3.8h-3z" fill={FILL} />
+    <path d="M15.5 9a4 4 0 0 1 0 6" />
+    <path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
+  </svg>
+);
