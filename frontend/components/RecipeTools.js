@@ -8,7 +8,7 @@ import { addRecipe } from '@/lib/shopping';
 import { findTimers, formatClock } from '@/lib/times';
 import { getTimerSound, startAlarm, stopAlarm } from '@/lib/alarm';
 import ReadAloud from './ReadAloud';
-import { BagIcon, BellIcon, ChainIcon, ChefIcon, CheckIcon, ClockIcon, PrinterIcon, WhatsAppIcon } from './Icons';
+import { BellIcon, ChefIcon, CheckIcon, ClockIcon, BagIcon, ChainIcon, PrinterIcon, WhatsAppIcon } from './Icons';
 
 const FACTORS = [
   [0.5, 'חצי'],
@@ -246,7 +246,7 @@ export default function RecipeTools({ recipe }) {
           <span className="toolbar-sep" aria-hidden="true" />
           {added ? (
             <Link href="/shopping-list" className="icon-btn is-done" title="נוסף לרשימת הקניות – לרשימה" aria-label="נוסף לרשימת הקניות. מעבר לרשימה">
-              <CheckIcon size={22} />
+              <CheckIcon size={20} />
             </Link>
           ) : (
             <button
@@ -261,17 +261,17 @@ export default function RecipeTools({ recipe }) {
                 setAdded(true);
               }}
             >
-              <BagIcon size={24} />
+              <BagIcon />
             </button>
           )}
           <button type="button" className="icon-btn" onClick={share} title="שיתוף בוואטסאפ" aria-label="שיתוף בוואטסאפ">
-            <WhatsAppIcon size={24} />
+            <WhatsAppIcon />
           </button>
           <button type="button" className={copied ? 'icon-btn is-done' : 'icon-btn'} onClick={copyLink} title={copied ? 'הקישור הועתק' : 'העתקת קישור'} aria-label="העתקת קישור">
-            {copied ? <CheckIcon size={22} /> : <ChainIcon size={24} />}
+            {copied ? <CheckIcon size={20} /> : <ChainIcon />}
           </button>
           <button type="button" className="icon-btn" onClick={() => window.print()} title="הדפסה" aria-label="הדפסה">
-            <PrinterIcon size={24} />
+            <PrinterIcon />
           </button>
         </div>
         {copied || added ? (

@@ -104,33 +104,35 @@ export const SpeakerIcon = ({ size = 20 }) => (
   </svg>
 );
 
-// אייקונים מודרניים לסרגל המתכון (קו עגול + מילוי רך)
-export const BagIcon = ({ size = 24 }) => (
-  <svg {...base(size)} strokeWidth="1.8">
-    <path d="M5.5 8.5h13l-1 10.2a2 2 0 0 1-2 1.8h-7a2 2 0 0 1-2-1.8z" fill={FILL} />
-    <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
+// אייקונים נקיים בקו דק בלבד, לסרגל המתכון
+const line = (size) => ({ ...base(size), strokeWidth: 1.6 });
+
+export const BagIcon = ({ size = 22 }) => (
+  <svg {...line(size)}>
+    <circle cx="9" cy="20" r="1.2" />
+    <circle cx="17.5" cy="20" r="1.2" />
+    <path d="M2.5 3.5h2.3l2.4 11.2a1.8 1.8 0 0 0 1.8 1.4h8.4a1.8 1.8 0 0 0 1.7-1.3l1.7-6.8H6" />
   </svg>
 );
 
-export const WhatsAppIcon = ({ size = 24 }) => (
-  <svg {...base(size)} strokeWidth="1.8">
-    <path d="M12 3.6a8.4 8.4 0 0 0-7.2 12.7L3.8 20.4l4.2-1a8.4 8.4 0 1 0 4-15.8z" fill={FILL} />
-    <path d="M9.1 8.6c-.3.4-.6 1-.4 1.9.4 1.6 2.3 3.6 4 4.2.9.3 1.6.1 2-.3l.5-.7-1.6-1-.7.6c-.8-.3-1.6-1.1-1.9-1.9l.6-.7-1-1.6z" strokeWidth="1.3" fill="currentColor" />
+export const WhatsAppIcon = ({ size = 22 }) => (
+  <svg {...line(size)}>
+    <path d="M3.5 20.5l1.3-4.3A8.4 8.4 0 1 1 8 19.3z" />
+    <path d="M9.2 8.7c0 3.1 3 6.1 6.1 6.1l1.1-1.4-1.9-1-1 .7a4.3 4.3 0 0 1-2.6-2.6l.7-1-1-1.9z" strokeWidth="1.3" />
   </svg>
 );
 
-export const ChainIcon = ({ size = 24 }) => (
-  <svg {...base(size)} strokeWidth="2">
+export const ChainIcon = ({ size = 22 }) => (
+  <svg {...line(size)}>
     <path d="M10 13.5a4.5 4.5 0 0 0 6.4.2l2.8-2.8a4.5 4.5 0 0 0-6.4-6.4L11.4 5.9" />
     <path d="M14 10.5a4.5 4.5 0 0 0-6.4-.2l-2.8 2.8a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4" />
   </svg>
 );
 
-export const PrinterIcon = ({ size = 24 }) => (
-  <svg {...base(size)} strokeWidth="1.8">
-    <path d="M7 8V4.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V8" />
-    <rect x="3" y="8" width="18" height="9" rx="2.5" fill={FILL} />
-    <rect x="7" y="13.5" width="10" height="7" rx="1.2" fill="var(--white)" />
-    <circle cx="17.2" cy="11" r=".9" fill="currentColor" stroke="none" />
+export const PrinterIcon = ({ size = 22 }) => (
+  <svg {...line(size)}>
+    <path d="M6.5 9V3.5h11V9" />
+    <path d="M6.5 17.5H5A2.5 2.5 0 0 1 2.5 15v-3.5A2.5 2.5 0 0 1 5 9h14a2.5 2.5 0 0 1 2.5 2.5V15a2.5 2.5 0 0 1-2.5 2.5h-1.5" />
+    <path d="M6.5 14h11v6.5h-11z" />
   </svg>
 );
