@@ -15,6 +15,9 @@ export default function ReadAloud({ sections, label = 'האזנה למתכון',
   const stop = useRef(null);
   const pos = useRef(0);
   const plan = useRef([]);
+  // במצב בישול: אחרי שלחצו "הקראת השלב", כל שלב חדש מוקרא לבד עד שלוחצים עצירה
+  const auto = useRef(false);
+  const first = useRef(true);
 
   useEffect(() => {
     setOk(supported());
@@ -25,13 +28,22 @@ export default function ReadAloud({ sections, label = 'האזנה למתכון',
     };
   }, []);
 
-  // במצב בישול: כשעוברים שלב, ההקראה הקודמת נעצרת
+  // במצב בישול: כשעוברים שלב, ההקראה הקודמת נעצרת, ואם ההקראה פעילה – השלב החדש מוקרא לבד
   useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
     stop.current?.();
-    setPlaying(false);
-    setPaused(false);
     pos.current = 0;
     setNow('');
+    if (auto.current) {
+      start(0);
+    } else {
+      setPlaying(false);
+      setPaused(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoKey]);
 
   const build = () => {
@@ -44,6 +56,7 @@ export default function ReadAloud({ sections, label = 'האזנה למתכון',
   };
 
   async function start(from = 0, rateId = rate) {
+    if (compact) auto.current = true;
     await voicesReady();
     plan.current = from ? plan.current : build();
     const r = RATES.find((x) => x.id === rateId)?.rate || 1;
@@ -60,9 +73,11 @@ export default function ReadAloud({ sections, label = 'האזנה למתכון',
           setNow(plan.current[i]?.where || '');
         },
         onEnd: () => {
-          setPlaying(false);
           setNow('');
           pos.current = 0;
+          // במצב בישול הנגן נשאר פתוח ומחכה לשלב הבא (▶ מקריא שוב את השלב)
+          if (compact && auto.current) setPaused(true);
+          else setPlaying(false);
         },
       },
     );
@@ -73,6 +88,7 @@ export default function ReadAloud({ sections, label = 'האזנה למתכון',
     setPaused(true);
   }
   function end() {
+    auto.current = false;
     stop.current?.();
     setPlaying(false);
     setPaused(false);
